@@ -81,6 +81,15 @@ button.kucuk.acik { background: linear-gradient(var(--pirinc), var(--pirinc2)); 
 .sanBar { width: 72px; height: 10px; border: 1.5px solid #6b4a24; border-radius: 5px; background: #120a05; overflow: hidden; }
 .sanBar i { display: block; height: 100%; width: 0; background: linear-gradient(#fff0c0, #d9a94e); }
 #cagAd { margin-left: auto; font-family: var(--serif); color: var(--pirinc); font-size: 17px; white-space: nowrap; }
+#gerilim { gap: 4px; white-space: nowrap; }
+#gerilim b { font-size: 15px; min-width: 0; }
+#gerilim.bekle { opacity: .7; }
+#gerilim.uzatma b { color: #ff8a6a; }
+body.dikey.gerilimVar #bilgi { gap: 8px; padding: 6px 8px; }
+body.dikey.gerilimVar .sanBar { width: 36px; }
+body.dikey.gerilimVar .kaynak { gap: 4px; }
+body.dikey.gerilimVar .kaynak b { font-size: 16px; }
+body.dikey.gerilimVar #cagAd { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 #panel { display: grid; gap: 8px; padding: 8px; flex: 0 0 auto; background: linear-gradient(#2b1b0f, #1a1009); border-top: 2px solid #5a3818; }
 .dg { position: relative; min-height: 64px; min-width: 48px; border-radius: 12px; border: 2px solid #8a6230; padding: 4px; cursor: pointer;
@@ -210,6 +219,8 @@ body.azHareket * { transition: none !important; animation: none !important; }
 body.yatay #hayali { top: 52px; max-width: min(64%, 560px); }
 /* oyun sırasında bildirimler panelin hemen üstünde çıkar (Hayalî ve üst çubukla çakışmaz) */
 #oyunEkran:not([hidden]) ~ #bildirim { top: auto; bottom: calc(var(--panelH, 170px) + 14px + var(--gb)); }
+/* dikey: sahne ile panel arasında bilgi şeridi var → yığın ölçülen sahne alt kenarının içinde durur */
+body.dikey #oyunEkran:not([hidden]) ~ #bildirim { bottom: calc(var(--sahneAlt, 0px) + 16px); }
 #oyunEkran:not([hidden]) ~ #bildirim .b { padding: 7px 12px; font-size: 14px; }
 /* alçak yatay ekranda menü başlığı küçülür, daha çok düğme ilk bakışta görünür */
 body.alcak #ekran .baslik1 { font-size: 40px; margin: 0; }
@@ -217,7 +228,6 @@ body.alcak #ekran .alt1 { margin: 0; }
 body.alcak #ekran .kart { gap: 8px; }
 #oyunEkran:not([hidden]) ~ #bildirim { width: min(80%, 400px); }
 #oyunEkran:not([hidden]) ~ #bildirim .b { background: rgba(24,14,6,.82); }
-
 /* ---------- Tam Perde ve tür eksikleri ---------- */
 .bd.birincil { min-height: 64px; font-size: 20px; flex-direction: column; gap: 2px; box-shadow: 0 0 0 3px #fff2c4; }
 .zorluklar { display: grid; gap: 8px; }
@@ -282,6 +292,7 @@ body.dikey #rehber { top: 25%; }
     <div id="bilgi">
       <div class="kaynak" id="akceK"><svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="8" fill="#e8b84a" stroke="#3a2410" stroke-width="1.5"/><rect x="8" y="8" width="4" height="4" fill="#3a2410"/></svg><b id="akce">0</b></div>
       <div class="kaynak" id="sanK"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M10 2l2.4 5 5.6.6-4.2 3.8 1.2 5.6L10 14.2 5 17l1.2-5.6L2 7.6l5.6-.6z" fill="#f3e0a8" stroke="#3a2410" stroke-width="1.3"/></svg><div class="sanBar"><i id="sanI"></i></div><b id="san">0</b></div>
+      <div id="gerilim" class="kaynak" hidden role="status"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 2 C13 6 15 8 15 12 A5 5 0 0 1 5 12 C5 9 7 8 8 5 C9 7 10 8 10 2 Z" fill="#f0a040" stroke="#3a2410" stroke-width="1.3"/></svg><b id="gerilimS"></b></div>
       <div id="cagAd">Bozkır</div>
     </div>
     <div id="panel"></div>
@@ -293,7 +304,7 @@ body.dikey #rehber { top: 25%; }
   <div id="bildirim" aria-live="polite"></div>
 </div>
 <script>
-globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.24-1417";
+globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.24-1535";
 
 // ===== cekirdek/temel.js =====
 // DEVRAN — temel yardımcılar (DOM'a dokunmaz; tarayıcı + Node)
@@ -433,8 +444,13 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
 
   // Tam Perde: tek uzun savaş (6 çağ). gelir = düşman gelir çarpanı (zorluk kademesine göre)
   // Ölçüm: araclar/denge.mjs tam (betikli oyuncu Kolay'da çoğunlukla kazanır, Zor'da çoğunlukla kaybeder)
-  V.TAM = { gelir: [0.55, 0.9, 1.55], gelirK: 1.3, cagEsikK: 3, cagBedelK: 0, otagK: 1.2, otagEk: 3000, kusatma: 2, burcHasarK: 0.6, yapiTavan: 1.2,
-    uzatma: 1080, rampa: 420, yuvaMax: 3, hunerBekK: 1.35, hunerHasarK: 0.8, kayipSan: 0.2,
+  // rampaBas: düşman gelirinin açılıştaki çarpanı (gelirK'ye göre; Kolay'da eşitlikten aşağıda başlar, rampa süresince tam değere çıkar)
+  // karsilik: YZ'nin rakip orduya karşılık verme ağırlığı · gecis: yakın dövüşçü duran okçunun önüne geçebilir
+  // gerilim: "Perde gerilimi" — bas sn'de başlar, ara sn'de bir kademe artar (en çok max); kademe başına
+  //   kusatma: otağa hasar +, hasar: yakın dövüşçü hasarı +, burc: burç hasarı −, huner: hüner hasarı −
+  V.TAM = { gelir: [0.55, 0.95, 1.55], gelirK: 1.6, rampaBas: [0.6, 1, 1], cagEsikK: 3, cagBedelK: 0, otagK: 1.2, otagEk: 3000, kusatma: 2, burcHasarK: 0.6, yapiTavan: 1.2,
+    uzatma: 1080, rampa: 420, yuvaMax: 3, hunerBekK: 1.35, hunerHasarK: 0.8, kayipSan: 0.2, karsilik: 1.7, gecis: true,
+    gerilim: { bas: 480, ara: 90, max: 6, kusatma: 0.2, hasar: 0.3, burc: 0.12, huner: 0.13 },
     baslangicBurc: true, yz: [{ hata: 0.12, tepkiK: 0.7 }, {}, {}] };
 
   // Burçlar: [hızlı, ağır, yavaşlatan (yalnız Tam Perde)]
@@ -548,6 +564,19 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       tam: !!ayar.tam, hunerGenis: !!ayar.hunerGenis, ustun: !!ayar.ustun, kayipSan: ayar.kayipSan || 0,
       burcTurSay: ayar.burcTur || 2, cagEsikK: ayar.cagEsikK || 1, kusatma: ayar.kusatma || V.KUSATMA,
       cagBedelK: ayar.cagBedelK != null ? ayar.cagBedelK : 1, burcHasarK: ayar.burcHasarK || 1, yapiTavan: ayar.yapiTavan || 99,
+      // Perde gerilimi (yalnız Tam Perde): zamanla kademe kademe artar; kuşatma güçlenir, burç ve hüner zayıflar
+      gerilimAyar: ayar.gerilim || null, gerilim: 0, gecis: !!ayar.gecis,
+    };
+    mac.gerilimK = function (alan) {
+      const G = mac.gerilimAyar;
+      if (!G || mac.gerilim <= 0) return 1;
+      if (alan === "kusatma" || alan === "hasar") return 1 + (G[alan] || 0) * mac.gerilim;
+      return Math.max(0, 1 - (G[alan] || 0) * mac.gerilim);
+    };
+    mac.gerilimSonraki = function () {
+      const G = mac.gerilimAyar;
+      if (!G || mac.gerilim >= G.max) return Infinity;
+      return G.bas + G.ara * mac.gerilim;
     };
     mac.cagEsik = function (cag) { return V.SAN_ESIK[cag] * mac.cagEsikK; };
     (ayar.degistirici || []).forEach(function (d) { mac.deg[d] = true; });
@@ -627,16 +656,18 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       return 1;
     }
 
-    function vurBirim(h, hasar, kaynakTr, tip) {
+    function vurBirim(h, hasar, kaynakTr, tip, ustun) {
       if (h.ol) return;
       h.can -= hasar;
       h.sonVur = mac.t;
-      olay({ t: "vurus", tr: h.tr, x: h.x, id: h.id, k: tip || 0, h: hasar / h.max });
+      const o = { t: "vurus", tr: h.tr, x: h.x, id: h.id, k: tip || 0, h: hasar / h.max };
+      if (ustun) o.ustun = true; // Pehlivan vuruşu (kendi sesi var)
+      olay(o);
     }
     function vurOtag(tr, hasar, kaynakTr) {
       const T = mac.taraflar[tr], K = mac.taraflar[kaynakTr];
       if (T.otag.koruma > 0 || T.otag.can <= 0) return;
-      const h = Math.min(hasar * mac.kusatma, T.otag.can);
+      const h = Math.min(mac.gerilimAyar ? hasar * mac.kusatma * mac.gerilimK("kusatma") : hasar * mac.kusatma, T.otag.can);
       T.otag.can -= h;
       K.istat.otagHasar += h;
       K.istat.otagHasarOran += h / T.otag.max;
@@ -826,9 +857,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
             u.vurT = 0;
             const uzak = u.menzil > 60;
             if (hedefE) {
-              const h = u.hasar * karsit(T, u.s, E.s);
+              // gerilim yakın dövüşü sertleştirir (okçu yığınını değil)
+              const h = mac.gerilimAyar && u.s !== 1 ? u.hasar * karsit(T, u.s, E.s) * mac.gerilimK("hasar") : u.hasar * karsit(T, u.s, E.s);
               if (uzak) mermiAt(tr, E, h, u.s === 1 ? u.cag : 10 + u.cag, u.s === 2 ? 40 : 0, u.x + d * 8, u.s === 2 ? 300 : 460).s = u.s;
-              else vurBirim(E, h, tr, u.s === 2 ? 2 : 1);
+              else vurBirim(E, h, tr, u.s === 2 ? 2 : 1, u.s === 3);
             } else {
               const h = u.hasar * Math.min(u.yapi, mac.yapiTavan);
               if (uzak) mermiAt(tr, null, h, u.s === 1 ? u.cag : 10 + u.cag, 0, u.x + d * 8, 460).s = u.s;
@@ -851,7 +883,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         const uz = Math.abs(E.x - V.OTAG_X[tr]);
         if (uz <= b.v.menzil * T.m.burcMenzil * sis) {
           b.bek = b.v.aralik;
-          const mm = mermiAt(tr, E, b.v.hasar * T.m.burcHasar * mac.burcHasarK,20 + b.v.cag * 2 + (b.v.tur === 1 ? 1 : 0), b.v.alan, V.OTAG_X[tr] + yon(tr) * 10, b.v.tur === 1 ? 330 : 520);
+          const bh = b.v.hasar * T.m.burcHasar * mac.burcHasarK;
+          const mm = mermiAt(tr, E, mac.gerilimAyar ? bh * mac.gerilimK("burc") : bh, 20 + b.v.cag * 2 + (b.v.tur === 1 ? 1 : 0), b.v.alan, V.OTAG_X[tr] + yon(tr) * 10, b.v.tur === 1 ? 330 : 520);
           mm.burc = y;
           if (b.v.yavas) { mm.yavas = b.v.yavas; mm.yavasSure = b.v.yavasSure; }
           olay({ t: "burcAt", tr: tr, yuva: y, cag: b.v.cag, tur: b.v.tur });
@@ -899,7 +932,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         hs.splice(i, 1);
         const T = mac.taraflar[p.tr], h = p.h, d = yon(p.tr);
         const a = mac.birimler[1 - p.tr];
-        const hasar = h.hasar * T.m.hunerHasar;
+        const hasar = mac.gerilimAyar ? h.hasar * T.m.hunerHasar * mac.gerilimK("huner") : h.hasar * T.m.hunerHasar;
         if (h.tur === "zincir") {
           for (let j = 0; j < a.length && j < h.sayi; j++) vurBirim(a[j], hasar, p.tr, 5);
           olay({ t: "zincir", tr: p.tr, xs: a.slice(0, h.sayi).map(function (u) { return u.x; }) });
@@ -994,8 +1027,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         if (rz.sure > 0 && rz.yon === -d) hiz *= 0.6;
         let nx = u.x + d * hiz * DT;
         let sinir = temas - (d * u.en) / 2;
-        if (i > 0) {
-          const o = a[i - 1];
+        let o = i > 0 ? a[i - 1] : null;
+        // Tam Perde: yakın dövüşçü, duran (ateş eden ya da sıkışmış) okçuların önüne geçebilir (okçu safı yolu tıkamasın)
+        if (o && mac.gecis && u.s !== 1) { let j = i - 1; while (j >= 0 && a[j].s === 1 && a[j].dur !== 0) j--; o = j >= 0 ? a[j] : null; }
+        if (o) {
           const s2 = o.x - d * ((o.en + u.en) * 0.34 + 1);
           if ((s2 - sinir) * d < 0) sinir = s2;
         }
@@ -1140,6 +1175,11 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       }
       siralama(0);
       siralama(1);
+      // perde gerilimi (Tam Perde)
+      if (mac.gerilimAyar && mac.t >= mac.gerilimSonraki()) {
+        mac.gerilim++;
+        olay({ t: "gerilim", k: mac.gerilim });
+      }
       // uzatma
       if (mac.t > mac.uzatma && !mac.sonsuz) {
         const k = 0.0016 * (1 + (mac.t - mac.uzatma) / 60) * DT;
@@ -1257,7 +1297,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
 
     function sinifSec(T, ben, o2) {
       const w = (AGIRLIK[kis] || AGIRLIK.dengeli).slice();
-      const k = kis === "karsitci" ? 1.6 : mac.tam ? 1.2 : 0.7; // Tam Perde: rakip orduya daha çok karşılık verir (tek tip ordu ezemez)
+      const k = kis === "karsitci" ? 1.6 : mac.tam ? (V.TAM.karsilik || 1.2) : 0.7; // Tam Perde: rakip orduya daha çok karşılık verir (tek tip ordu ezemez)
       const top = o2.v || 1;
       for (let x = 0; x < 3; x++) w[KARSI[x]] += (o2.s[x] / top) * k;
       // düşmanın üstün geldiği sınıftan kaçın
@@ -1499,8 +1539,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       ayar.taraflar[0].baslangicBurc = TM.baslangicBurc;
       ayar.taraflar[0].gelirCarpan = TM.gelirK;
       ayar.burcHasarK = TM.burcHasarK;
+      if (TM.gerilim) ayar.gerilim = TM.gerilim;
+      if (TM.gecis) ayar.gecis = true;
       ayar.taraflar[1] = { gelirCarpan: TM.gelir[z] * TM.gelirK, baslangicAkce: 30, otagK: TM.otagK, yuva: 1, yuvaMax: TM.yuvaMax, baslangicBurc: TM.baslangicBurc,
-        rampa: TM.rampa ? { bas: TM.gelirK, sure: TM.rampa } : null };
+        rampa: TM.rampa ? { bas: TM.gelirK * (TM.rampaBas ? TM.rampaBas[z] : 1), sure: TM.rampa } : null };
       return {
         ayar: ayar,
         yz: Object.assign({ kisilik: V.KISILIK[(tohum >>> 0) % V.KISILIK.length], zorluk: z }, TM.yz[z]),
@@ -1650,10 +1692,14 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     burclar3: { 1: "Kement Atar", 2: "Çengel Kulesi", 3: "Zift Oluğu", 4: "Sis Kovanı", 5: "Buhar Püskürtücü", 6: "Ağ Topu", 7: "Gölge Ağı" },
     tam: {
       ad: "Tam Perde", not: "Tek uzun savaş · 6 çağ", aciklama: "İki otağ, tek gece. Bozkırdan Kıvılcım çağına kadar perde inmez: deneyimle çağ atla, yuva alıp burç kur, hüner bütün sahaya iner, son çağda Pehlivan çıkar.",
-      zorlukSec: "Zorluk seç", zorlukNot: ["Düşman geliri düşük, savruk oynar", "Denk rakip", "Düşman zengin ve çevik"],
-      enIyi: "En iyi süre", kazanilan: "Kazanılan", yuvaAl: "Yuva al", yuvaDolu: "Bütün yuvalar açık", zorluk: "Zorluk", zorlukDegis: "Zorluğu değiştir",
+      zorlukSec: "Zorluk seç", zorlukNot: ["Düşman yavaş açılır, geliri düşük, savruk oynar", "Denk rakip", "Düşman zengin ve çevik"],
+      enIyi: "En iyi süre", kazanilan: "Kazanılan", yuvaAl: "Yuva al", yuvaDolu: "Bütün yuvalar açık", zorluk: "Zorluk", zorlukDegis: "Zorluğu değiştir", ustDene: "Perde senin; bir sonrakinde {z} kademeyi dene.", altVar: "Bu perde ağır geldiyse {z} kademe de var.",
       enCag: "Ulaşılan çağ", burcKurulan: "Kurulan burç", hunerKullanilan: "Hüner", toplamAkce: "Toplam akçe", sonCagda: "son çağda",
       hunerGenis: "Bütün sahaya iner.",
+      gerilim: "Perde gerilimi", gerilimGeri: "Perde gerilimi {sure} sonra başlar",
+      gerilimBasladi: "Perde gerilimi başladı! Her kademede otağa vuruş ve yakın dövüş sertleşir, burç ve hüner zayıflar. Uzayan savaşı saldıran bitirir.",
+      gerilimKademe: "Perde gerilimi {k}/{max}: otağa vuruş +%{kus}, yakın dövüş +%{has}, burç −%{burc}, hüner −%{hun}",
+      uzatmaBasladi: "Uzatma başladı: iki otağ da her an yıpranıyor. Önce yıkan kazanır!",
     },
     rehber: [
       ["dBirim0", "Kukla düğmeleri: dokun, kukla sıraya girsin. Bedel düğmenin üstünde; akçe yetmezse düğme soluklaşır."],
@@ -1662,6 +1708,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       ["dHuner", "Hüner: bütün sahaya iner. Dolunca dokun, sonra yeniden dolmasını bekle."],
       ["dCag", "Çağ atla: şan (deneyim) dolunca açılır. Düşman devirdikçe, kendi kuklan düştükçe de biraz şan gelir."],
       ["mini", "Saha ekrandan geniş: perdeyi sürükle, kenar oklarını ya da küçük haritayı kullan."],
+      ["gerilim", "Perde gerilimi: {bas}. dakikada başlar, kademe kademe artar. Otağa vuruş ve yakın dövüş sertleşir, burç ve hüner zayıflar; {uz}. dakikada uzatma gelir."],
     ],
     rehberIleri: "İleri", rehberAtla: "Atla", rehberBitti: "Başla",
     hunerler: { 1: "Ok Yağmuru", 2: "Toz Fırtınası", 3: "Taş Sağanağı", 4: "Lağım", 5: "Kızgın Buhar", 6: "Yıldırım Zinciri", 7: "Perde Yırtığı" },
@@ -2175,7 +2222,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
 
 
 // ===== ses/ses-efektler.js =====
-/* DEVRAN — 26 kısa efekt. Her biri (s: Ses yapıcı, t: başlangıç, o: {p perde çarpanı, d süre çarpanı, r rastgele})
+/* DEVRAN — 28 kısa efekt. Her biri (s: Ses yapıcı, t: başlangıç, o: {p perde çarpanı, d süre çarpanı, r rastgele})
    alır, düğümleri s'ye bağlar ve bitiş anını döndürür. Bağlamdan bağımsız: OfflineAudioContext ile de çizilir. */
 (function () {
   "use strict";
@@ -2449,18 +2496,46 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     return son;
   };
 
+  // Pehlivan (Tam Perde'nin üstün kuklası): meydana çıkışta iki davul vuruşu + kısa, titrek zurna seslenişi
+  E.pehlivan = function (s, t, o) {
+    var p = o.p, son = 0, F = { tip: "lowpass", f: 2200, Q: 0.9 };
+    for (var i = 0; i < 2; i++) {
+      var ti = t + i * 0.11;
+      son = Math.max(son, s.ton({ tip: "sine", f: 140 * p, f2: 70 * p, kayma: 0.12, t: ti, atak: 0.004, tepe: 0.32, sure: 0.16 }));
+      son = Math.max(son, s.gur({ t: ti, f: 420, f2: 260, Q: 1, atak: 0.004, tepe: 0.5, sure: 0.1 }));
+      son = Math.max(son, s.ton({ tip: "triangle", f: 260 * p, f2: 180 * p, t: ti, atak: 0.003, tepe: 0.3, sure: 0.08 }));
+    }
+    var n = [587.3, 698.5, 659.3];
+    for (i = 0; i < n.length; i++)
+      son = Math.max(son, s.ton({ tip: "boru", f: n[i] * p, t: t + 0.2 + i * 0.075, atak: 0.012, tepe: 0.3, sure: i === 2 ? 0.2 * o.d : 0.08, filtre: F, vib: { hz: 7, derin: 0.012, gecikme: 0.02 } }));
+    return son;
+  };
+
+  // Pehlivan vuruşu: ağır tokmak gümlemesi + kısa madenî çınlama (vurus3'ten daha pes ve çınlamalı)
+  E.pehlivan_vur = function (s, t, o) {
+    var p = o.p;
+    return enb([
+      s.ton({ tip: "sine", f: 120 * p, f2: 50 * p, kayma: 0.2, t: t, atak: 0.003, tepe: 0.26, sure: 0.24 * o.d }),
+      s.gur({ t: t, f: 520 * p, f2: 300, Q: 1, atak: 0.003, tepe: 0.6, sure: 0.14 }),
+      s.ton({ tip: "triangle", f: 300 * p, f2: 170 * p, t: t, atak: 0.003, tepe: 0.45, sure: 0.12 }),
+      s.ton({ tip: "sine", f: 880 * p, t: t + 0.01, atak: 0.003, tepe: 0.16, sure: 0.28 * o.d }),
+      s.ton({ tip: "sine", f: 880 * 2.76 * p, t: t + 0.01, atak: 0.003, tepe: 0.05, sure: 0.12 })
+    ]);
+  };
+
   U.efektler = E;
   U.EFEKT_ADLARI = ["tik", "satinal", "yetersiz", "dogus", "vurus1", "vurus2", "vurus3", "ok", "tas", "tufek", "top", "buhar", "simsek",
-    "patlama", "akce", "kule_kur", "kule_at", "huner", "cag", "ferman", "uyari", "zafer", "yenilgi", "yildiz", "direnis", "dev"];
+    "patlama", "akce", "kule_kur", "kule_at", "huner", "cag", "ferman", "uyari", "zafer", "yenilgi", "yildiz", "direnis", "dev", "pehlivan", "pehlivan_vur"];
   U.UZUN_EFEKT = { cag: 1, zafer: 1, yenilgi: 1, dev: 1 };
 
   // Düzey eşitleme (ölçümle ayarlanır; ses-test.mjs çıktısına bakılarak).
   U.efektDuzey = {
     tik: 0.9, satinal: 0.9, yetersiz: 0.85, dogus: 1.25, vurus1: 1, vurus2: 1.15, vurus3: 1, ok: 1.9, tas: 1, tufek: 1, top: 1, buhar: 2.4, simsek: 1.1,
-    patlama: 1, akce: 1, kule_kur: 1, kule_at: 1.1, huner: 1.15, cag: 0.95, ferman: 1.4, uyari: 0.9, zafer: 0.9, yenilgi: 1, yildiz: 1, direnis: 1, dev: 1
+    patlama: 1, akce: 1, kule_kur: 1, kule_at: 1.1, huner: 1.15, cag: 0.95, ferman: 1.4, uyari: 0.9, zafer: 0.9, yenilgi: 1, yildiz: 1, direnis: 1, dev: 1,
+    pehlivan: 1, pehlivan_vur: 1
   };
   // Müziği kısma ağırlığı (0..1): büyük olaylar müziği biraz daha kısar.
-  U.efektAgirlik = { cag: 1, zafer: 1, yenilgi: 1, dev: 0.9, patlama: 0.6, top: 0.5, direnis: 0.8, huner: 0.6, ferman: 0.6, uyari: 0.5, yildiz: 0.4 };
+  U.efektAgirlik = { cag: 1, zafer: 1, yenilgi: 1, dev: 0.9, patlama: 0.6, top: 0.5, direnis: 0.8, huner: 0.6, ferman: 0.6, uyari: 0.5, yildiz: 0.4, pehlivan: 0.6 };
 
   // Tek efekt çal (canlıda ve çevrimdışı testte aynı yol).
   U.efektCal = function (ctx, hedef, ad, t, o) {
@@ -4242,9 +4317,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       sonsuzKat: 0, sonsuzSkor: 0,
       // Tam Perde (eski kayıtlarda yoksa birlestir varsayılanı koyar; şema sürümü değişmez)
       tam: { kazanilan: {}, enIyi: {}, oynanan: 0 }, tamRehber: false,
-      ayar: { muzik: 0.55, efekt: 0.8, hiz: 1, hareket: null, pil: false, titresim: true, zorluk: 1, sessiz: false },
+      ayar: { muzik: 0.55, efekt: 0.8, hiz: 1, hareket: null, pil: false, titresim: true, zorluk: 0, sessiz: false },
     };
   }
+  const ESKI_ZORLUK = 1; // yeni kayıt Kolay başlar; zorluğu yazılmamış eski kayıt eski varsayılanı (Orta) korur
   function birlestir(v) {
     const b = bos();
     if (!v || typeof v !== "object" || v.v !== 1) return b;
@@ -4254,6 +4330,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         if (v[k] && typeof v[k] === "object") for (const j in v[k]) b[k][j] = v[k][j];
       } else b[k] = v[k];
     }
+    if (!v.ayar || typeof v.ayar !== "object" || !("zorluk" in v.ayar)) b.ayar.zorluk = ESKI_ZORLUK;
     return b;
   }
   K.yukle = function () {
@@ -4450,6 +4527,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     for (let s = 0; s < 3; s++) dg["b" + s].classList.toggle("yok", !mac.sinifIzin(s));
     dg.b3.classList.toggle("yok", !mac.ustun);
     document.body.classList.toggle("ustunVar", !!mac.ustun);
+    document.body.classList.toggle("gerilimVar", !!mac.gerilimAyar);
+    $("gerilim").hidden = !mac.gerilimAyar;
     $("rehber").hidden = true;
     dg.cag.classList.toggle("yok", !mac.izin("cag"));
     dg.burc.classList.toggle("yok", !mac.izin("burc"));
@@ -4486,6 +4565,22 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const sw = Math.round(sanOran * 100) + "%";
     if (son.sw !== sw) { son.sw = sw; $("sanI").style.width = sw; }
     yaz($("cagAd"), "cagAd", M.caglar[T.cag] + " · " + T.cag + "/" + mac.cagSiniri);
+    // perde gerilimi (Tam Perde): başlamadan geri sayım, sonra kademe, uzatmada "Uzatma"
+    if (mac.gerilimAyar) {
+      const G = mac.gerilimAyar, g = $("gerilim");
+      const uz = mac.t > mac.uzatma;
+      let durum, metin, aria;
+      if (uz) { durum = "uzatma"; metin = M.ui.uzatma; aria = M.ui.uzatma; }
+      else if (mac.gerilim <= 0) {
+        const kalan = Math.max(0, Math.ceil(G.bas - mac.t));
+        durum = "bekle"; metin = Math.floor(kalan / 60) + ":" + String(kalan % 60).padStart(2, "0");
+        aria = D.m(M.tam.gerilimGeri, { sure: metin });
+      } else { durum = "kademe"; metin = mac.gerilim + "/" + G.max; aria = M.tam.gerilim + " " + metin; }
+      yaz($("gerilimS"), "gerS", metin);
+      if (son.gerA !== aria) { son.gerA = aria; g.setAttribute("aria-label", aria); g.title = aria; }
+      sinif(g, "gerB", "bekle", durum === "bekle");
+      sinif(g, "gerU", "uzatma", durum === "uzatma");
+    }
     // otağ çubukları
     for (let tr = 0; tr < 2; tr++) {
       const t = mac.taraflar[tr];
@@ -4667,7 +4762,19 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     e.hidden = false;
     clearTimeout(hayaliT);
     hayaliT = setTimeout(function () { e.hidden = true; }, sure || 5200);
+    duyuruYeri();
   };
+  // duyuru yazısı Hayalî kutusuyla kesişirse ölçüp kutunun altına iner (sahne çok alçaksa sahnenin altına dayanır)
+  function duyuruYeri() {
+    const d = $("duyuru"), h = $("hayali"), s = $("sahne");
+    d.style.top = "";
+    if (h.hidden || !d.classList.contains("goster")) return;
+    const sr = s.getBoundingClientRect(), hr = h.getBoundingClientRect(), dr = d.getBoundingClientRect();
+    const kesisir = dr.left < hr.right && hr.left < dr.right && dr.top < hr.bottom + 4 && hr.top < dr.bottom;
+    if (!kesisir) return;
+    const yari = dr.height / 2;
+    d.style.top = Math.round(Math.min(hr.bottom - sr.top + 6 + yari, sr.height - yari - 2)) + "px";
+  }
   H.ipucu = function (metin, sure) {
     const e = $("hayali");
     e.className = "ipucu";
@@ -4675,21 +4782,52 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     e.hidden = false;
     clearTimeout(hayaliT);
     hayaliT = setTimeout(function () { e.hidden = true; }, sure || 6500);
+    duyuruYeri();
   };
   H.duyuru = function (metin) {
     const e = $("duyuru");
     e.textContent = metin;
     e.classList.add("goster");
+    duyuruYeri();
     clearTimeout(duyuruT);
     duyuruT = setTimeout(function () { e.classList.remove("goster"); }, 1600);
   };
-  H.bildirim = function (metin, sure) {
-    const k = $("bildirim");
+  // bildirimler sırayla: aynı anda tek kutu; en çok 3 bekleyen (fazlasında en eski bekleyen düşer);
+  // bekleyen varken görünen en çok 1,8 sn kalır; art arda aynı metin sıraya girmez
+  const B_BEKLEYEN = 3, B_KISA = 1800;
+  let bSira = [], bGorunen = null, bT = 0;
+  function bildirimSiradaki() {
+    clearTimeout(bT);
+    $("bildirim").innerHTML = "";
+    bGorunen = null;
+    const o = bSira.shift();
+    if (!o) return;
     const b = el("div", "b");
-    b.textContent = metin;
-    k.appendChild(b);
-    while (k.children.length > 3) k.removeChild(k.firstChild);
-    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, sure || 2600);
+    b.textContent = o.metin;
+    $("bildirim").appendChild(b);
+    bGorunen = { metin: o.metin, sure: o.sure, bas: performance.now() };
+    bildirimZamanla();
+  }
+  function bildirimZamanla() {
+    clearTimeout(bT);
+    const sure = bSira.length ? Math.min(bGorunen.sure, B_KISA) : bGorunen.sure;
+    bT = setTimeout(bildirimSiradaki, Math.max(0, sure - (performance.now() - bGorunen.bas)));
+  }
+  H.bildirim = function (metin, sure) {
+    const son = bSira.length ? bSira[bSira.length - 1].metin : bGorunen && bGorunen.metin;
+    if (son === metin) return;
+    bSira.push({ metin: metin, sure: sure || 2600 });
+    while (bSira.length > B_BEKLEYEN) bSira.shift();
+    if (bGorunen) bildirimZamanla(); else bildirimSiradaki();
+  };
+  H.bildirimDurum = function () { return { gorunen: bGorunen ? bGorunen.metin : "", bekleyen: bSira.length }; };
+  // ekran değişirken (sonuç, menü, başka ekran) maç içi kutuları temizle
+  H.temizle = function () {
+    bSira = []; bGorunen = null; clearTimeout(bT);
+    $("duyuru").style.top = "";
+    $("bildirim").innerHTML = "";
+    clearTimeout(hayaliT); $("hayali").hidden = true;
+    clearTimeout(duyuruT); $("duyuru").classList.remove("goster");
   };
   H.yetersiz = function () {
     const a = $("akceK");
@@ -4726,6 +4864,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
 
   E.goster = function (html, ey) {
     eylemler = ey || {};
+    if (D.HUD && D.HUD.temizle) D.HUD.temizle(); // maçtan kalan bildirim / duyuru / Hayalî kutuları yeni ekranı örtmesin
     const e = $("ekran");
     e.innerHTML = html;
     e.scrollTop = 0;
@@ -5085,12 +5224,18 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     if (o.enCag) sat.push([M.tam.enCag, M.caglar[o.enCag] + " (" + o.enCag + ")"]);
     if (o.tur === "tam") { sat.push([M.tam.burcKurulan, o.burc]); sat.push([M.tam.hunerKullanilan, o.huner]); sat.push([M.tam.toplamAkce, Math.round(o.akce)]); }
     h += '<table class="tablo">' + sat.map(function (s) { return "<tr><td>" + s[0] + "</td><td>" + s[1] + "</td></tr>"; }).join("") + "</table>";
+    if (o.gizliAcildi) h += '<p class="metin">◈ <b>' + U.ozel + "</b></p>";
     (o.yeniBasarim || []).forEach(function (b) { h += '<p class="metin">◈ ' + U.basarimAcildi + ": <b>" + M.basarimlar[b][0] + "</b></p>"; });
     h += '<div class="satir">';
     if (zafer && o.sonraki) h += bd(U.sonraki, "sonraki");
     h += bd(U.tekrar, "tekrar", zafer && o.sonraki ? "ikincil" : "");
     h += "</div>";
     if (o.tur === "gunluk") h += bd(U.paylas, "paylas");
+    if (o.tur === "tam" && !o.berabere) {
+      // zaferde bir üst, yenilgide bir alt kademeyi öner (Zor zaferinde / Kolay yenilgisinde öneri yok)
+      const oneri = zafer ? (o.z < 2 ? D.m(M.tam.ustDene, { z: M.zorluk[o.z + 1] }) : "") : o.z > 0 ? D.m(M.tam.altVar, { z: M.zorluk[o.z - 1] }) : "";
+      if (oneri) h += '<p class="metin zorlukOneri">' + oneri + "</p>";
+    }
     if (o.tur === "tam") h += bd(M.tam.zorlukDegis, "zorlukDegis", "ikincil");
     h += bd(U.menu, "menu", "ikincil") + '<div id="paylasMetin"></div></div>';
     E.goster(h, {
@@ -5171,6 +5316,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       sahne.style.height = yuk + "px";
     } else sahne.style.height = "";
     const r = sahne.getBoundingClientRect();
+    // dikeyde bildirim yığını sahne kutusunun altına göre konumlanır (sahne altı → ekran altı mesafesi ölçülür)
+    document.documentElement.style.setProperty("--sahneAlt", (dikey ? Math.round(window.innerHeight - r.bottom) : 0) + "px");
     D.CIZIM.boyut(Math.max(100, Math.floor(r.width)), Math.max(100, Math.floor(r.height)), dokunmatik, dikey ? 1.12 : 1.35);
     if (O.mac) { D.CIZIM.kameraAni(O.mac); ciz(0); }
     const mini = $("mini");
@@ -5218,7 +5365,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       O.duraklat(true, false);
       ciz(0);
       D.CIZIM.mini($("mini").getContext("2d"), O.mac, $("mini").width, $("mini").height);
-      D.HUD.rehber(M.rehber, function () { k.tamRehber = true; D.KAYIT.kaydet(); O.duraklat(false); });
+      const rv = { bas: Math.round(V.TAM.gerilim ? V.TAM.gerilim.bas / 60 : 0), uz: Math.round(V.TAM.uzatma / 60) };
+      D.HUD.rehber(M.rehber.map(function (a) { return [a[0], D.m(a[1], rv)]; }), function () { k.tamRehber = true; D.KAYIT.kaydet(); O.duraklat(false); });
       return;
     }
     else if (ogr) D.HUD.ipucu(O.def.p === 1 ? M.hayali.ipucu.birim : O.def.p === 2 ? M.hayali.ipucu.menzil : M.hayali.ipucu.huner, 8000);
@@ -5342,8 +5490,15 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       const o = ol[i];
       D.CIZIM.olay(o, mac);
       switch (o.t) {
-        case "dogus": if (o.tr === 0) sesCal("dogus", o.x, 0.35, 120); break;
-        case "vurus": if (gorunur(o.x)) sesCal(o.k === 2 ? "vurus2" : o.k >= 3 ? "vurus3" : "vurus1", o.x, 0.45, 70); break;
+        case "dogus":
+          if (o.s === 3) sesCal("pehlivan", o.x, o.tr === 0 ? 0.8 : 0.6); // Pehlivan meydana çıkar (iki taraf için de)
+          else if (o.tr === 0) sesCal("dogus", o.x, 0.35, 120);
+          break;
+        case "vurus":
+          if (!gorunur(o.x)) break;
+          if (o.ustun) sesCal("pehlivan_vur", o.x, 0.6, 140);
+          else sesCal(o.k === 2 ? "vurus2" : o.k >= 3 ? "vurus3" : "vurus1", o.x, 0.45, 70);
+          break;
         case "mermi": {
           const t = o.m.tip, x = o.m.x0;
           if (!gorunur(x)) break;
@@ -5377,7 +5532,18 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         case "devFaz": sesCal("dev", null, 1); D.HUD.duyuru(M.devFaz[o.faz]); break;
         case "devCagir": sesCal("uyari", null, 0.5); break;
         case "kat": sesCal("zafer", null, 0.8); D.HUD.duyuru(M.ui.kat + " " + o.kat); D.CIZIM.cagGecis(mac.taraflar[0].cag, false); break;
-        case "uzatma": sesCal("uyari", null, 0.8); D.HUD.ipucu(M.hayali.ipucu.uzatma, 4000); break;
+        case "uzatma":
+          sesCal("uyari", null, 0.8);
+          if (mac.gerilimAyar) { D.HUD.duyuru(M.ui.uzatma); D.HUD.ipucu(M.tam.uzatmaBasladi, 6000); }
+          else D.HUD.ipucu(M.hayali.ipucu.uzatma, 4000);
+          break;
+        case "gerilim": {
+          const G = mac.gerilimAyar, k = o.k, yz = function (x) { return Math.round(x * k * 100); };
+          sesCal("uyari", null, 0.6);
+          if (k === 1) { D.HUD.duyuru(M.tam.gerilim); D.HUD.ipucu(M.tam.gerilimBasladi, 7000); }
+          else D.HUD.bildirim(D.m(M.tam.gerilimKademe, { k: k, max: G.max, kus: yz(G.kusatma), has: yz(G.hasar), burc: yz(G.burc), hun: yz(G.huner) }), 3600);
+          break;
+        }
         case "ruzgar": sesCal("buhar", null, 0.3); break;
         default: break;
       }
@@ -5420,7 +5586,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       const n = o.yildiz.filter(Boolean).length;
       const tablo = O.tur === "usta" ? k.usta : k.yildiz;
       if (n > (tablo[O.def.id] || 0)) tablo[O.def.id] = n;
-      if (kazandi && O.def.b === 5 && O.def.p === 6 && !k.gizliCag) { k.gizliCag = true; D.HUD.bildirim(M.ui.ozel, 4000); }
+      if (kazandi && O.def.b === 5 && O.def.p === 6 && !k.gizliCag) { k.gizliCag = true; o.gizliAcildi = true; D.HUD.bildirim(M.ui.ozel, 4000); }
       if (kazandi) {
         const b = O.def.b, p = O.def.p;
         o.sonraki = p < 6 ? S.bolum(b, p + 1) : b < 5 ? S.bolum(b + 1, 1) : null;
@@ -5525,7 +5691,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
             huner: m.taraflar[0].huner.bekleme, kuyruk: m.taraflar[0].kuyruk.length, hiz: O.hiz,
             kuyrukSinif: m.taraflar[0].kuyruk.map(function (q) { return q.s; }), yuva: m.taraflar[0].yuva, yuvaMax: m.taraflar[0].yuvaMax,
             burcTur: m.taraflar[0].burc.map(function (b) { return b ? b.v.tur : -1; }), dyuva: m.taraflar[1].yuva, dburc: m.taraflar[1].burc.filter(Boolean).length,
-            ustun: m.ustun, ustunAcik: m.ustunAcik(0), uretilen: m.taraflar[0].istat.uretilen.slice(), hunerSay: m.taraflar[0].istat.huner, sessiz: !!kv().ayar.sessiz } : null,
+            ustun: m.ustun, ustunAcik: m.ustunAcik(0), gerilim: m.gerilim, uzatma: m.uzatma, uretilen: m.taraflar[0].istat.uretilen.slice(), hunerSay: m.taraflar[0].istat.huner, sessiz: !!kv().ayar.sessiz } : null,
           kamX: D.CIZIM.olcu().kamX, visW: D.CIZIM.olcu().visW, rehber: D.HUD.rehberAcik(), tamRehber: kv().tamRehber,
         };
       },
@@ -5545,6 +5711,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       cagVer: function () { const T = O.mac.taraflar[0]; T.san = Math.max(T.san, O.mac.cagEsik(T.cag + 1) || 0); T.akce += 2000; },
       dusmanGetir: function (n) { const m = O.mac; for (let i = 0; i < n; i++) { const u = m._birimYap(1, m.taraflar[1].cag, i % 3); u.x = 700 + i * 30; u.ox = u.x; } },
       akceVer: function (n) { O.mac.taraflar[0].akce += n; },
+      zaman: function (t) { O.mac.t = t; }, // oyun saatini ileri al (gerilim / uzatma denemesi)
       otagHasar: function (tr, oran) { const T = O.mac.taraflar[tr]; T.otag.can = Math.max(0, T.otag.can - T.otag.max * oran); },
     };
   }
@@ -5574,9 +5741,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const meydan = D.PAYLAS.oku();
     D.EKRAN.acilis(function () {
       if (meydan) { history.replaceState(null, "", location.pathname + location.search); D.EKRAN.gunluk(meydan.tohum, meydan.skor); ses().muzik("menu"); D.HUD.bildirim(D.m(M.ui.baglantiGeldi, { skor: meydan.skor }), 4000); return; }
-      const k = kv();
-      if (!k.ogretici && S.yildizToplam(k) === 0 && k.istat.mac === 0) { O.basla({ tur: "sefer", def: S.bolum(1, 1) }); return; }
-      D.EKRAN.menu();
+      D.EKRAN.menu(); // herkes ana menüye gelir (Tam Perde ilk ve birincil seçenek); Sefer ipuçları Sefer'e girince çalışır
     });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
       navigator.serviceWorker.register("./sw.js").catch(function () { /* çevrimdışı kip kullanılamıyor */ });
