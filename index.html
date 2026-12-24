@@ -41,6 +41,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-user
 [hidden] { display: none !important; }
 #kok { position: absolute; inset: 0; height: 100vh; height: 100dvh; width: 100%;
   background: radial-gradient(ellipse at 50% 30%, #2e1d10 0%, #160d07 70%); overflow: hidden; }
+/* dokunmatik cihaz dik tutuluyor: bütün uygulama saat yönünde 90° döner, yatay yerleşimle çizilir
+   (mantıksal sol = fiziksel üst, sağ = alt, üst = fiziksel sağ, alt = fiziksel sol) */
+body.donuk { --gl: env(safe-area-inset-top, 0px); --gr: env(safe-area-inset-bottom, 0px); --gt: env(safe-area-inset-right, 0px); --gb: env(safe-area-inset-left, 0px); }
+body.donuk #kok { inset: auto; left: 0; top: 0; width: var(--lw); height: var(--lh); transform-origin: 0 0; transform: translateX(var(--fw)) rotate(90deg); }
 
 /* ---------- oyun düzeni ---------- */
 #oyunEkran { position: absolute; inset: 0; display: flex; flex-direction: column; padding: var(--gt) var(--gr) var(--gb) var(--gl); }
@@ -70,7 +74,7 @@ button.kucuk.acik { background: linear-gradient(var(--pirinc), var(--pirinc2)); 
 #hayali .kim { display: block; font-style: normal; font-size: 14px; color: var(--pirinc); margin-bottom: 2px; letter-spacing: .05em; }
 #hayali.ipucu { font-style: normal; font-family: var(--sans); font-size: 15px; }
 #duyuru { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); pointer-events: none; font-family: var(--serif);
-  font-size: clamp(22px, 5vw, 40px); color: #fff3d6; text-shadow: 0 2px 0 #3a2410, 0 0 2px #000; opacity: 0; transition: opacity .3s; white-space: nowrap; z-index: 2; }
+  font-size: clamp(22px, calc(var(--lw, 100vw) * .05), 40px); color: #fff3d6; text-shadow: 0 2px 0 #3a2410, 0 0 2px #000; opacity: 0; transition: opacity .3s; white-space: nowrap; z-index: 2; }
 #duyuru.goster { opacity: 1; }
 
 #bilgi { display: flex; align-items: center; gap: 14px; padding: 6px 12px; flex: 0 0 auto; font-size: 16px; }
@@ -144,7 +148,7 @@ body.yatay.alcak .otagBar .obAd { display: none; }
 #ekran { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(16px + var(--gt)) calc(16px + var(--gr)) calc(16px + var(--gb)) calc(16px + var(--gl)); }
 #ekran:empty { display: none; }
 .kart { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
-.baslik1 { font-family: var(--serif); font-size: clamp(34px, 10vw, 64px); letter-spacing: .12em; text-align: center; margin: 4px 0 0; color: #fbe6b8; }
+.baslik1 { font-family: var(--serif); font-size: clamp(34px, calc(var(--lw, 100vw) * .1), 64px); letter-spacing: .12em; text-align: center; margin: 4px 0 0; color: #fbe6b8; }
 .baslik2 { font-family: var(--serif); font-size: 22px; color: var(--pirinc); margin: 0; }
 .alt1 { font-family: var(--serif); font-style: italic; text-align: center; color: var(--soluk); font-size: 18px; margin: 0; }
 .metin { color: var(--soluk); font-size: 15px; line-height: 1.45; margin: 0; }
@@ -172,7 +176,7 @@ body.yatay.alcak .otagBar .obAd { display: none; }
 
 /* açılış */
 #acilis { min-height: 100%; display: grid; place-items: center; text-align: center; }
-#acilis .perdeKutu { width: min(92vw, 620px); aspect-ratio: 16 / 10; border: 8px solid #5a3818; border-radius: 12px; position: relative; overflow: hidden;
+#acilis .perdeKutu { width: min(calc(var(--lw, 100vw) * .92), 620px); aspect-ratio: 16 / 10; border: 8px solid #5a3818; border-radius: 12px; position: relative; overflow: hidden;
   background: radial-gradient(ellipse at 50% 40%, #3b2a1a, #120a05); box-shadow: 0 0 0 2px #120a05, inset 0 0 0 2px rgba(230,180,90,.3); display: grid; place-items: center; }
 #acilis .perdeKutu canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #acilis .yazilar { position: relative; z-index: 2; padding: 8px; }
@@ -242,6 +246,24 @@ body.alcak #ekran .kart { gap: 8px; }
 body.yatay #dSol { top: 62%; }
 body.yatay #dSag { top: 62%; }
 button.kucuk.kapaliSes { color: #ffb08a; }
+/* tam saha (dokunmatik telefon/tablet): bütün saha tek ekranda, kaydırma araçları yok */
+body.tamSaha #mini, body.tamSaha .kenarD, body.tamSaha #dCephe { display: none !important; }
+body.tamSaha.yatay #sahne { flex: 0 0 auto; }
+body.tamSaha.yatay #bilgi { top: calc(var(--sahneUst, 56px) + 8px); }
+/* Hayalî: bilgi hapının altında, sahnenin yarısını geçmeyen alçak kutu (savaşın ortası açık kalır) */
+/* tam sahada bildirim alçak ve sıkı: sahnenin içinde, toprak bandının hemen üstünde (kukla sırasını az örter) */
+body.tamSaha.yatay #oyunEkran:not([hidden]) ~ #bildirim { bottom: calc(var(--sahneAlt, 0px) + 8px); width: min(70%, 440px); }
+body.tamSaha.yatay #oyunEkran:not([hidden]) ~ #bildirim .b { padding: 3px 10px; font-size: 13px; line-height: 1.3; }
+body.tamSaha.yatay #hayali { top: var(--hayaliUst, 46px); max-width: min(55%, 440px); padding: 6px 12px; font-size: 14px; line-height: 1.3; }
+/* kısa telefon ekranı (mantıksal yükseklik < 380): panel düğmeleri sıkı, sahneye yer kalsın (dokunma hedefi yine ≥ 48 px) */
+body.kisa .dg { min-height: 50px; padding: 2px; gap: 0; }
+body.kisa .dg .ikon { width: 28px; height: 28px; }
+body.kisa .dg .etiket, body.kisa .dg .alt { font-size: 12px; }
+body.kisa .dg .bedel { font-size: 13px; }
+body.kisa .dg .rozet svg { width: 13px; height: 13px; }
+body.kisa #panel { gap: 6px; padding: 4px 6px; }
+body.tamSaha.yatay #hayali .kim { font-size: 12px; margin-bottom: 0; }
+body.tamSaha.yatay #hayali.ipucu { font-size: 13px; }
 /* kuyruk: sıradaki kuklanın sınıf simgesi */
 .pip { display: inline-grid; place-items: center; }
 .pip.dolu { width: 14px; height: 14px; border-radius: 4px; background: #c9b48e; color: #24160b; }
@@ -304,7 +326,7 @@ body.dikey #rehber { top: 25%; }
   <div id="bildirim" aria-live="polite"></div>
 </div>
 <script>
-globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.24-1535";
+globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.24-1641";
 
 // ===== cekirdek/temel.js =====
 // DEVRAN — temel yardımcılar (DOM'a dokunmaz; tarayıcı + Node)
@@ -1844,7 +1866,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       dusmanGelir: "Düşman geliri", kisilik: "Rakip", degistiriciler: "Koşullar", yok: "yok", usta: "Usta",
       ustaAciklama: "Seferin güçlendirilmiş tekrarı", kat: "Kat", skor: "Skor", enIyi: "En iyi", paylas: "Meydan oku",
       kopyalandi: "Bağlantı panoya kopyalandı.", gecilecek: "Geçilecek skor", sure: "Süre", muzik: "Müzik", efekt: "Efekt",
-      hiz: "Hız", hareketAzalt: "Hareketi azalt", pil: "Pil tasarrufu (30 kare)", titresim: "Titreşim", acik: "Açık",
+      hiz: "Hız", hareketAzalt: "Hareketi azalt", pil: "Pil tasarrufu (30 kare)", tamEkran: "Tam ekran (maç başında)", titresim: "Titreşim", acik: "Açık",
       kapali: "Kapalı", disaAktar: "Dışa aktar", iceAktar: "İçe aktar", sifirla: "İlerlemeyi sıfırla", eminMisin: "Emin misin?",
       evet: "Evet", hayir: "Vazgeç", kodYapistir: "Kayıt kodunu buraya yapıştır", kodHatali: "Kod okunamadı.",
       kodTamam: "Kayıt yüklendi.", kayitYok: "Tarayıcı kayda izin vermiyor: ilerleme yalnız bu oturumda tutulur. Dışa aktarma kodunu sakla.",
@@ -3241,6 +3263,55 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
 })();
 
 
+// ===== arayuz/gorunum.js =====
+// DEVRAN — mantıksal görünüm: dokunmatik telefon/tablet her zaman yatay çizilir.
+// Cihaz dik tutuluyorsa #kok CSS ile saat yönünde 90° döner; mantıksal genişlik = fiziksel yükseklik.
+// Ölçüm (D.olc) ve işaretçi (D.nokta) yardımcıları dönük değilken getBoundingClientRect / clientX-Y ile birebir aynı değeri verir.
+(function () {
+  "use strict";
+  const D = globalThis.DEVRAN;
+  const mm = function (q) { try { return !!(globalThis.matchMedia && matchMedia(q).matches); } catch (e) { return false; } };
+  // telefon/tablet kararı (bir kez, yüklemede). Bazı telefonlar (Samsung, OnePlus, Moto) pointer/hover sorgusunu
+  // yanlış bildirdiği için tek sinyale güvenilmez: dokunur VE (kaba+hover yok YA DA mobil UA YA DA küçük ekran).
+  // Dokunmatik ekranlı dizüstü (fine + hover, masaüstü UA, ekran ≥ 600) telefon sayılmaz.
+  const nav = globalThis.navigator || {};
+  const dokunur = (nav.maxTouchPoints || 0) > 0 || "ontouchstart" in globalThis;
+  const uaMobil = !!(nav.userAgentData && nav.userAgentData.mobile === true) || /Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent || "");
+  const ekr = globalThis.screen;
+  const kucukEkran = !!(ekr && ekr.width > 0 && ekr.height > 0 && Math.min(ekr.width, ekr.height) < 600);
+  const kabaHoverYok = mm("(pointer: coarse)") && mm("(hover: none)");
+  const telefon = dokunur && (kabaHoverYok || uaMobil || kucukEkran);
+  const G = (D.GORUNUM = { telefon: telefon, tamSaha: telefon, donuk: false, w: 0, h: 0, fw: 0, fh: 0,
+    sinyal: { dokunur: dokunur, kabaHoverYok: kabaHoverYok, uaMobil: uaMobil, kucukEkran: kucukEkran } });
+
+  G.guncelle = function () {
+    const fw = globalThis.innerWidth, fh = globalThis.innerHeight;
+    G.fw = fw; G.fh = fh;
+    G.donuk = telefon && fw < fh;
+    G.w = G.donuk ? fh : fw;
+    G.h = G.donuk ? fw : fh;
+    const b = document.body, s = document.documentElement.style;
+    if (b) { b.classList.toggle("telefon", telefon); b.classList.toggle("tamSaha", G.tamSaha); b.classList.toggle("donuk", G.donuk); }
+    s.setProperty("--lw", G.w + "px");
+    s.setProperty("--lh", G.h + "px");
+    s.setProperty("--fw", fw + "px");
+    return G;
+  };
+
+  // mantıksal kutu (dönük değilken getBoundingClientRect'in kendisi)
+  D.olc = function (el) {
+    const r = el.getBoundingClientRect();
+    if (!G.donuk) return r;
+    const fw = G.fw;
+    return { left: r.top, top: fw - r.right, right: r.bottom, bottom: fw - r.left, width: r.height, height: r.width, x: r.top, y: fw - r.right };
+  };
+  // fiziksel istemci noktası → mantıksal nokta
+  D.nokta = function (cx, cy) { return G.donuk ? { x: cy, y: G.fw - cx } : { x: cx, y: cy }; };
+
+  G.guncelle();
+})();
+
+
 // ===== arayuz/kukla.js =====
 // DEVRAN — deri gölge kuklaları: parçalar bir kez ekran dışı tuvale çizilir, eklemlerden döndürülerek kopyalanır
 (function () {
@@ -3915,6 +3986,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   const R = (D.CIZIM = {});
   let tv = null, c = null;
   let W = 1, H = 1, dpr = 1, s = 1, P = 1, visW = 800, viewH = 300, zeminY = 1;
+  // tam saha (telefon): konumlar dünya ölçeğinde (P), figür/otağ/mermi çizim boyu kk katsayısıyla büyür (Pk)
+  let kk = 1, Pk = 1, tamSaha = false;
   let kamX = 400, serbest = false, sars = 0, sarsX = 0, sarsY = 0;
   let sahne = null, eskiSahne = null, gecis = 0, perdeC = null, eskiPerde = null, sahneCag = 0, titrek = 0;
   R.hareketAz = false;
@@ -3924,22 +3997,35 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   const SLOT = [{ dx: 22, dy: -92 }, { dx: -6, dy: -128 }, { dx: 40, dy: -54 }];
 
   R.kur = function (canvas) { tv = canvas; c = tv.getContext("2d", { alpha: false }); };
-  R.olcu = function () { return { W: W, H: H, P: P, s: s, visW: visW, kamX: kamX, serbest: serbest, dpr: dpr }; };
+  R.olcu = function () { return { W: W, H: H, P: P, s: s, visW: visW, kamX: kamX, serbest: serbest, dpr: dpr, k: kk, tamSaha: tamSaha, zeminY: zeminY }; };
+  // tam sahada figür büyütme katsayısı (ölçek küçüldükçe artar, 1–1,5)
+  // telefonda 0,66/ölçek; büyük ekranda (tablet) piyade boyu ekran yüksekliğinin ≈ %6'sı (56 = piyade iskelet boyu)
+  R.kuklaK = function (sc, ekranH) { return Math.max(1, Math.min(1.5, Math.max(0.66 / sc, ((ekranH || 0) * 0.06) / (56 * sc)))); };
 
-  R.boyut = function (cssW, cssH, dokunmatik, sTavan) {
+  R.boyut = function (cssW, cssH, dokunmatik, sTavan, tam, ekranH) {
     let d = Math.min(2, globalThis.devicePixelRatio || 1);
     const tavan = dokunmatik ? 1280 : 2048;
     if (cssW * d > tavan) d = tavan / cssW;
     dpr = d;
-    s = Math.min(cssH / 300, Math.max(cssW / 1600, sTavan || 1.35));
-    if (cssW / s > 1720) s = cssW / 1720;
+    tamSaha = !!tam;
+    if (tamSaha) {
+      // bütün saha tek ekranda: ölçek genişliğe göre, kamera sabit
+      s = cssW / 1720;
+      kk = R.kuklaK(s, ekranH);
+    } else {
+      s = Math.min(cssH / 300, Math.max(cssW / 1600, sTavan || 1.35));
+      if (cssW / s > 1720) s = cssW / 1720;
+      kk = 1;
+    }
     P = s * dpr;
+    Pk = P * kk;
     W = Math.round(cssW * dpr); H = Math.round(cssH * dpr);
     tv.width = W; tv.height = H;
     tv.style.width = cssW + "px"; tv.style.height = cssH + "px";
-    visW = W / P; viewH = H / P;
+    visW = tamSaha ? Math.max(1720, W / P) : W / P; viewH = H / P;
     zeminY = Math.round(H - Math.min(46, viewH * 0.16) * P);
-    K.olcekKur(P);
+    if (tamSaha) kamX = 800;
+    K.olcekKur(Pk);
     if (sahneCag) { const cg = sahneCag; sahneCag = 0; R.cagGecis(cg, true); }
   };
 
@@ -3955,8 +4041,9 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   // ---------- kamera ----------
   function kamSinir(x) { return V.kameraSinir(x, visW); }
   R.serbest = function (v) { serbest = v; };
-  R.kaydir = function (dxCss) { serbest = true; kamX = kamSinir(kamX - dxCss / s); };
-  R.git = function (dunyaX) { serbest = true; kamX = kamSinir(dunyaX); };
+  // tam sahada kamera sabit: kaydırma yok
+  R.kaydir = function (dxCss) { if (tamSaha) return; serbest = true; kamX = kamSinir(kamX - dxCss / s); };
+  R.git = function (dunyaX) { if (tamSaha) return; serbest = true; kamX = kamSinir(dunyaX); };
   R.kameraHedef = function (mac) {
     const a = mac.birimler[0], b = mac.birimler[1];
     let h;
@@ -4068,6 +4155,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   function dx(wx) { return (wx - (kamX - visW / 2)) * P + sarsX; }
 
   function mermiCiz(m, alfa) {
+    const P = Pk; // yükseklik ve boy figür ölçeğinde (x dünya ölçeğinde: dx)
     const ilerle = D.sinirla(1 - (m.kalan - alfa * V.DT) / m.sure, 0, 1);
     const x = m.x0 + (m.x1 - m.x0) * ilerle;
     const t = m.tip;
@@ -4099,6 +4187,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   }
 
   function parcacikCiz(dt) {
+    const P = Pk; // parçacık yüksekliği ve boyu figür ölçeğinde
     for (let i = pSay - 1; i >= 0; i--) {
       om[i] -= dt;
       if (om[i] <= 0) {
@@ -4131,6 +4220,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   }
 
   function otagCiz(mac, tr, t) {
+    const P = Pk; // otağ, burç, dev figür ölçeğinde (konum dünya ölçeğinde: dx)
     const T = mac.taraflar[tr];
     const ox = dx(V.OTAG_X[tr]), oy = zeminY + sarsY;
     const yon = D.yon(tr);
@@ -4215,10 +4305,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       const u = o.u;
       c.globalAlpha = 1 - f;
       c.save();
-      const sx = dx(o.x + o.kay * f), sy = zeminY + (o.y - 30 * Math.sin(f * Math.PI) * (1 - f)) * P + sarsY;
+      const sx = dx(o.x + o.kay * f), sy = zeminY + (o.y - 30 * Math.sin(f * Math.PI) * (1 - f)) * Pk + sarsY;
       c.translate(sx, sy);
       c.rotate(o.don * f * (u.tr === 0 ? -1 : 1));
-      K.ciz(c, K.rig(u.cag, u.s, u.tr), 0, 0, P, D.yon(u.tr), { anim: 0, dur: 2, vurT: 9, t: 0, id: u.id }, true);
+      K.ciz(c, K.rig(u.cag, u.s, u.tr), 0, 0, Pk, D.yon(u.tr), { anim: 0, dur: 2, vurT: 9, t: 0, id: u.id }, true);
       c.restore();
     }
     c.globalAlpha = 1;
@@ -4234,15 +4324,15 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
           const wx = u.ox + (u.x - u.ox) * alfa;
           const sx = dx(wx);
           if (sx < -80 * P || sx > W + 80 * P) continue;
-          const sy = zeminY + SERIT_Y[ser] * P + sarsY;
-          K.ciz(c, K.rig(u.cag, u.s, tr), sx, sy, P * SERIT_O[ser], yon, kuklaDurum(u, t, alfa), sade);
+          const sy = zeminY + SERIT_Y[ser] * Pk + sarsY;
+          K.ciz(c, K.rig(u.cag, u.s, tr), sx, sy, Pk * SERIT_O[ser], yon, kuklaDurum(u, t, alfa), sade);
           if (u.can < u.max) {
-            const bw = 16 * P, by = sy - (K.rig(u.cag, u.s, tr).boy + 6) * P;
-            c.fillStyle = "rgba(30,18,8,0.75)"; c.fillRect(sx - bw / 2, by, bw, 2.6 * P);
+            const bw = 16 * Pk, by = sy - (K.rig(u.cag, u.s, tr).boy + 6) * Pk;
+            c.fillStyle = "rgba(30,18,8,0.75)"; c.fillRect(sx - bw / 2, by, bw, 2.6 * Pk);
             c.fillStyle = tr === 0 ? "#3fd0cf" : "#f07a40";
-            c.fillRect(sx - bw / 2, by, bw * Math.max(0, u.can / u.max), 2.6 * P);
+            c.fillRect(sx - bw / 2, by, bw * Math.max(0, u.can / u.max), 2.6 * Pk);
           }
-          if (u.yavasT > 0) { c.fillStyle = "rgba(220,200,150,0.35)"; c.beginPath(); c.arc(sx, sy - 6 * P, 10 * P, 0, 6.283); c.fill(); }
+          if (u.yavasT > 0) { c.fillStyle = "rgba(220,200,150,0.35)"; c.beginPath(); c.arc(sx, sy - 6 * Pk, 10 * Pk, 0, 6.283); c.fill(); }
         }
       }
     }
@@ -4261,7 +4351,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         c.strokeStyle = "rgba(200,245,255," + f.toFixed(2) + ")"; c.lineWidth = 2.4 * dpr;
         c.beginPath();
         for (let k = 0; k < e.pts.length; k += 2) {
-          const sx = dx(e.pts[k]) + (Math.random() - 0.5) * 8 * dpr, sy = zeminY + e.pts[k + 1] * P + (Math.random() - 0.5) * 8 * dpr;
+          const sx = dx(e.pts[k]) + (Math.random() - 0.5) * 8 * dpr, sy = zeminY + e.pts[k + 1] * Pk + (Math.random() - 0.5) * 8 * dpr;
           if (k === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
         }
         c.stroke();
@@ -4317,7 +4407,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       sonsuzKat: 0, sonsuzSkor: 0,
       // Tam Perde (eski kayıtlarda yoksa birlestir varsayılanı koyar; şema sürümü değişmez)
       tam: { kazanilan: {}, enIyi: {}, oynanan: 0 }, tamRehber: false,
-      ayar: { muzik: 0.55, efekt: 0.8, hiz: 1, hareket: null, pil: false, titresim: true, zorluk: 0, sessiz: false },
+      ayar: { muzik: 0.55, efekt: 0.8, hiz: 1, hareket: null, pil: false, titresim: true, zorluk: 0, sessiz: false, tamEkran: true },
     };
   }
   const ESKI_ZORLUK = 1; // yeni kayıt Kolay başlar; zorluğu yazılmamış eski kayıt eski varsayılanı (Orta) korur
@@ -4737,6 +4827,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   // adimlar: [[öğe kimliği, metin], ...]; bitince(atlandi)
   H.rehber = function (adimlar, bitince) {
     const r = $("rehber");
+    // vurgulanacak öğe gizliyse (ör. tam sahada küçük harita) o adım gösterilmez
+    adimlar = adimlar.filter(function (a) { const e = $(a[0]); return !e || e.getClientRects().length > 0; });
     let i = 0;
     const temizle = function () { document.querySelectorAll(".vurgu").forEach(function (e) { e.classList.remove("vurgu"); }); };
     const goster = function () {
@@ -4764,17 +4856,31 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     hayaliT = setTimeout(function () { e.hidden = true; }, sure || 5200);
     duyuruYeri();
   };
-  // duyuru yazısı Hayalî kutusuyla kesişirse ölçüp kutunun altına iner (sahne çok alçaksa sahnenin altına dayanır)
+  // duyuru yazısı Hayalî kutusuyla ya da bildirimle kesişirse ölçülüp aradaki boşluğun ortasına iner;
+  // boşluk dar kalırsa yazı küçülür (en az 16 px). Ölçüm mantıksal (dönük ekranda da doğru).
   function duyuruYeri() {
     const d = $("duyuru"), h = $("hayali"), s = $("sahne");
-    d.style.top = "";
-    if (h.hidden || !d.classList.contains("goster")) return;
-    const sr = s.getBoundingClientRect(), hr = h.getBoundingClientRect(), dr = d.getBoundingClientRect();
-    const kesisir = dr.left < hr.right && hr.left < dr.right && dr.top < hr.bottom + 4 && hr.top < dr.bottom;
-    if (!kesisir) return;
-    const yari = dr.height / 2;
-    d.style.top = Math.round(Math.min(hr.bottom - sr.top + 6 + yari, sr.height - yari - 2)) + "px";
+    d.style.top = ""; d.style.fontSize = "";
+    if (!d.classList.contains("goster")) return;
+    const kes = function (a, b) { return a.left < b.right && b.left < a.right && a.top < b.bottom + 4 && b.top < a.bottom + 4; };
+    const sr = D.olc(s);
+    let dr = D.olc(d);
+    const hr = h.hidden ? null : D.olc(h);
+    const bk = $("bildirim").querySelector(".b");
+    const br = bk ? D.olc(bk) : null;
+    if (!(hr && kes(dr, hr)) && !(br && kes(dr, br))) return;
+    const ust = hr ? hr.bottom + 4 : sr.top + 2;
+    let alt = sr.bottom - 2;
+    if (br && br.top > ust && br.top < alt) alt = br.top - 4;
+    const bosluk = alt - ust;
+    if (dr.height > bosluk && bosluk > 0) {
+      const fs = parseFloat(getComputedStyle(d).fontSize);
+      d.style.fontSize = Math.max(16, Math.floor(fs * bosluk / dr.height)) + "px";
+      dr = D.olc(d);
+    }
+    d.style.top = Math.round((ust + alt) / 2 - sr.top) + "px";
   }
+  H.duyuruYeri = duyuruYeri;
   H.ipucu = function (metin, sure) {
     const e = $("hayali");
     e.className = "ipucu";
@@ -4807,6 +4913,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     $("bildirim").appendChild(b);
     bGorunen = { metin: o.metin, sure: o.sure, bas: performance.now() };
     bildirimZamanla();
+    duyuruYeri();
   }
   function bildirimZamanla() {
     clearTimeout(bT);
@@ -4824,7 +4931,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   // ekran değişirken (sonuç, menü, başka ekran) maç içi kutuları temizle
   H.temizle = function () {
     bSira = []; bGorunen = null; clearTimeout(bT);
-    $("duyuru").style.top = "";
+    $("duyuru").style.top = ""; $("duyuru").style.fontSize = "";
     $("bildirim").innerHTML = "";
     clearTimeout(hayaliT); $("hayali").hidden = true;
     clearTimeout(duyuruT); $("duyuru").classList.remove("goster");
@@ -4923,7 +5030,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   function acilisCiz(yandi) {
     const cv = $("acilisTuval");
     if (!cv) return;
-    const r = cv.getBoundingClientRect();
+    const r = D.olc(cv);
     const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
     cv.width = w; cv.height = h;
@@ -5145,6 +5252,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     h += '<div class="ayar"><span>' + U.hiz + "</span>" + bd(a.hiz + "×", "hiz", "ikincil") + "</div>";
     h += '<div class="ayar"><span>' + U.hareketAzalt + "</span>" + bd(ac(hareketAz), "hareket", "ikincil") + "</div>";
     h += '<div class="ayar"><span>' + U.pil + "</span>" + bd(ac(a.pil), "pil", "ikincil") + "</div>";
+    if (D.GORUNUM.telefon) h += '<div class="ayar"><span>' + U.tamEkran + "</span>" + bd(ac(a.tamEkran !== false), "tamEkran", "ikincil") + "</div>";
     if (globalThis.navigator && navigator.vibrate) h += '<div class="ayar"><span>' + U.titresim + "</span>" + bd(ac(a.titresim), "titresim", "ikincil") + "</div>";
     h += '<div class="ayar"><span>' + M.ui.kolay + " / Orta / Zor</span>" + bd(M.zorluk[a.zorluk], "zorluk", "ikincil") + "</div>";
     h += '<hr class="cizgi"><div class="satir">' + bd(U.disaAktar, "disa", "ikincil") + bd(U.iceAktar, "ice", "ikincil") + "</div>" + bd(U.sifirla, "sifirla", "ikincil");
@@ -5156,6 +5264,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       hareket: function () { a.hareket = !hareketAz; D.KAYIT.kaydet(); D.OYUN.ayarUygula(); E.ayarlar(geri); },
       pil: function () { a.pil = !a.pil; D.KAYIT.kaydet(); D.OYUN.ayarUygula(); E.ayarlar(geri); },
       titresim: function () { a.titresim = !a.titresim; D.KAYIT.kaydet(); E.ayarlar(geri); },
+      tamEkran: function () { a.tamEkran = a.tamEkran === false; D.KAYIT.kaydet(); E.ayarlar(geri); },
       zorluk: function () { a.zorluk = (a.zorluk + 1) % 3; D.KAYIT.kaydet(); E.ayarlar(geri); },
       disa: function () {
         E.modal('<p class="baslik2">' + U.disaAktar + '</p><textarea class="kod" id="kodAlan" readonly>' + D.KAYIT.disa() + "</textarea>" + '<div class="satir">' + bd(U.kapat, "kapat", "ikincil") + bd("Kopyala", "kopya") + "</div>", {
@@ -5301,33 +5410,72 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
 
   // ---------- yerleşim ----------
   function yerlesim() {
-    const w = window.innerWidth, h = window.innerHeight;
-    const dikey = w < h * 0.95;
+    // mantıksal görünüm: telefon/tablette her zaman yatay (dik tutuluyorsa #kok döner); masaüstünde pencere boyutu
+    const G = D.GORUNUM.guncelle();
+    const w = G.w, h = G.h;
+    const dikey = !G.telefon && w < h * 0.95;
     document.body.classList.toggle("dikey", dikey);
     document.body.classList.toggle("yatay", !dikey);
     document.body.classList.toggle("alcak", !dikey && h < 470);
+    document.body.classList.toggle("kisa", G.tamSaha && !dikey && h < 380);
     if ($("oyunEkran").hidden) return;
-    document.documentElement.style.setProperty("--panelH", $("panel").offsetHeight + "px");
-    const sahne = $("sahne");
+    const kok = document.documentElement.style;
+    const sahne = $("sahne"), panel = $("panel");
     if (dikey) {
-      const diger = $("ustCubuk").offsetHeight + $("bilgi").offsetHeight + $("panel").offsetHeight + 12;
+      kok.setProperty("--panelH", panel.offsetHeight + "px");
+      const diger = $("ustCubuk").offsetHeight + $("bilgi").offsetHeight + panel.offsetHeight + 12;
       const bos = $("oyunEkran").clientHeight - diger;
       const yuk = Math.max(160, bos);
       sahne.style.height = yuk + "px";
-    } else sahne.style.height = "";
-    const r = sahne.getBoundingClientRect();
+    } else if (G.tamSaha) {
+      // tam saha: sahne yalnız otağ + burç + biraz gök kadar yüksek; artan yer önce panele (en çok 40 px), kalanı sahnenin üst/alt boşluğuna
+      sahne.style.height = ""; sahne.style.margin = ""; panel.style.minHeight = "";
+      const oe = $("oyunEkran"), st = getComputedStyle(oe);
+      const ic = oe.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
+      const bos = ic - $("ustCubuk").offsetHeight - panel.offsetHeight;
+      const sc = sahne.clientWidth / 1720, k = D.CIZIM.kuklaK(sc, h);
+      // görünen dünya yüksekliği tavanı: otağ + burç + gök (tablette biraz daha geniş gök); küçük ekranda sahne en az 210 px (Hayalî + duyuru + bildirim sığsın)
+      const hedef = Math.max(210, Math.round((66 + 210 * k) * (h >= 600 ? 2 : 1.4) * sc));
+      const yuk = Math.max(110, Math.min(bos, hedef));
+      const artan = Math.max(0, bos - yuk), panelEk = Math.min(40, artan);
+      if (panelEk > 0) panel.style.minHeight = (panel.offsetHeight + panelEk) + "px";
+      const bosluk = Math.floor((artan - panelEk) / 2);
+      sahne.style.margin = bosluk + "px 8px";
+      sahne.style.height = yuk + "px";
+      kok.setProperty("--panelH", panel.offsetHeight + "px");
+    } else { sahne.style.height = ""; kok.setProperty("--panelH", panel.offsetHeight + "px"); }
+    const r = D.olc(sahne);
     // dikeyde bildirim yığını sahne kutusunun altına göre konumlanır (sahne altı → ekran altı mesafesi ölçülür)
-    document.documentElement.style.setProperty("--sahneAlt", (dikey ? Math.round(window.innerHeight - r.bottom) : 0) + "px");
-    D.CIZIM.boyut(Math.max(100, Math.floor(r.width)), Math.max(100, Math.floor(r.height)), dokunmatik, dikey ? 1.12 : 1.35);
+    kok.setProperty("--sahneAlt", (dikey || G.tamSaha ? Math.round(h - r.bottom) : 0) + "px");
+    kok.setProperty("--sahneUst", sahne.offsetTop + "px");
+    kok.setProperty("--sahneG", Math.round(r.width) + "px");
+    if (G.tamSaha && !dikey) { const b = $("bilgi"); kok.setProperty("--hayaliUst", Math.max(8, b.offsetTop + b.offsetHeight - sahne.offsetTop + 6) + "px"); }
+    D.CIZIM.boyut(Math.max(100, Math.floor(r.width)), Math.max(100, Math.floor(r.height)), dokunmatik, dikey ? 1.12 : 1.35, G.tamSaha && !dikey, h);
     if (O.mac) { D.CIZIM.kameraAni(O.mac); ciz(0); }
     const mini = $("mini");
-    const mr = mini.getBoundingClientRect();
+    const mr = D.olc(mini);
     mini.width = Math.max(10, Math.round(mr.width * Math.min(2, devicePixelRatio || 1)));
     mini.height = Math.max(10, Math.round(mr.height * Math.min(2, devicePixelRatio || 1)));
+  }
+  O.yerlesim = yerlesim;
+
+  // tam ekran + yatay kilit (yalnız dokunmatik cihaz, maç başlarken kullanıcı dokunuşu içinde bir kez; yoksa/ret edilirse sessiz)
+  function yonKilit() {
+    try { const o = globalThis.screen && screen.orientation; if (o && o.lock) { const p = o.lock("landscape"); if (p && p.catch) p.catch(function () {}); } } catch (e) { /* desteklenmiyor */ }
+  }
+  function tamEkranDene() {
+    if (!D.GORUNUM.telefon || kv().ayar.tamEkran === false) return;
+    try {
+      const el = document.documentElement;
+      if (document.fullscreenElement || !el.requestFullscreen) { yonKilit(); return; }
+      const p = el.requestFullscreen({ navigationUI: "hide" });
+      if (p && p.then) p.then(yonKilit, function () {}); else yonKilit();
+    } catch (e) { /* desteklenmiyor */ }
   }
 
   // ---------- maç başlat ----------
   O.basla = function (istek) {
+    tamEkranDene();
     O.sonIstek = istek;
     const k = kv();
     const z = istek.tur === "gunluk" ? 1 : k.ayar.zorluk;
@@ -5632,20 +5780,21 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   function girdiKur() {
     const tv = $("tuval");
     let bas = null;
-    tv.addEventListener("pointerdown", function (e) { bas = { x: e.clientX, y: e.clientY, kay: false }; tv.setPointerCapture(e.pointerId); });
+    tv.addEventListener("pointerdown", function (e) { if (D.GORUNUM.tamSaha) return; const n = D.nokta(e.clientX, e.clientY); bas = { x: n.x, y: n.y, kay: false }; tv.setPointerCapture(e.pointerId); });
     tv.addEventListener("pointermove", function (e) {
-      if (!bas) return;
-      const dx = e.clientX - bas.x;
+      if (!bas || D.GORUNUM.tamSaha) return; // tam sahada sürükleme kamerayı oynatmaz
+      const n = D.nokta(e.clientX, e.clientY);
+      const dx = n.x - bas.x;
       if (!bas.kay && Math.abs(dx) > 8) bas.kay = true;
-      if (bas.kay) { D.CIZIM.kaydir(dx); bas.x = e.clientX; $("dCephe").hidden = false; if (O.durdu && O.mac) ciz(0); }
+      if (bas.kay) { D.CIZIM.kaydir(dx); bas.x = n.x; $("dCephe").hidden = false; if (O.durdu && O.mac) ciz(0); }
     });
     const bit = function () { bas = null; };
     tv.addEventListener("pointerup", bit);
     tv.addEventListener("pointercancel", bit);
     const mini = $("mini");
     const miniGit = function (e) {
-      const r = mini.getBoundingClientRect();
-      D.CIZIM.git(((e.clientX - r.left) / r.width) * 1600);
+      const r = D.olc(mini), n = D.nokta(e.clientX, e.clientY);
+      D.CIZIM.git(((n.x - r.left) / r.width) * 1600);
       $("dCephe").hidden = false;
       if (O.durdu && O.mac) ciz(0);
     };
@@ -5665,6 +5814,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       else if (k === "p" || k === "escape") O.duraklat(true, true);
     });
     window.addEventListener("resize", function () { yerlesim(); });
+    window.addEventListener("orientationchange", function () { setTimeout(yerlesim, 120); });
+    if (globalThis.visualViewport) visualViewport.addEventListener("resize", function () { yerlesim(); });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { ses().duraklat(true); if (O.mac && !O.durdu && !O.mac.bitti) O.duraklat(true, true); }
       else if (!O.mac || O.durdu) { if (!O.mac) ses().duraklat(false); }
@@ -5692,7 +5843,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
             kuyrukSinif: m.taraflar[0].kuyruk.map(function (q) { return q.s; }), yuva: m.taraflar[0].yuva, yuvaMax: m.taraflar[0].yuvaMax,
             burcTur: m.taraflar[0].burc.map(function (b) { return b ? b.v.tur : -1; }), dyuva: m.taraflar[1].yuva, dburc: m.taraflar[1].burc.filter(Boolean).length,
             ustun: m.ustun, ustunAcik: m.ustunAcik(0), gerilim: m.gerilim, uzatma: m.uzatma, uretilen: m.taraflar[0].istat.uretilen.slice(), hunerSay: m.taraflar[0].istat.huner, sessiz: !!kv().ayar.sessiz } : null,
-          kamX: D.CIZIM.olcu().kamX, visW: D.CIZIM.olcu().visW, rehber: D.HUD.rehberAcik(), tamRehber: kv().tamRehber,
+          kamX: D.CIZIM.olcu().kamX, visW: D.CIZIM.olcu().visW, gorunum: { donuk: D.GORUNUM.donuk, w: D.GORUNUM.w, h: D.GORUNUM.h, telefon: D.GORUNUM.telefon, tamSaha: D.GORUNUM.tamSaha }, rehber: D.HUD.rehberAcik(), tamRehber: kv().tamRehber,
         };
       },
       hizli: function (sn) {

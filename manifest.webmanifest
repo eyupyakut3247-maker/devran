@@ -5,7 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "landscape",
   "background_color": "#120b06",
   "theme_color": "#1c120a",
   "description": "Gölge oyunu perdesinde tek hatta üs savaşı ve çağ atlama.",
