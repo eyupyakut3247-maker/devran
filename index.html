@@ -218,6 +218,42 @@ body.alcak #ekran .kart { gap: 8px; }
 #oyunEkran:not([hidden]) ~ #bildirim { width: min(80%, 400px); }
 #oyunEkran:not([hidden]) ~ #bildirim .b { background: rgba(24,14,6,.82); }
 
+/* ---------- Tam Perde ve tür eksikleri ---------- */
+.bd.birincil { min-height: 64px; font-size: 20px; flex-direction: column; gap: 2px; box-shadow: 0 0 0 3px #fff2c4; }
+.zorluklar { display: grid; gap: 8px; }
+.zorlukD { flex-direction: column; align-items: flex-start; text-align: left; min-height: 64px; }
+.zorlukD .za { font-family: var(--serif); font-size: 19px; }
+.zorlukD.secili { background: linear-gradient(#e7c06e, #b07f32 60%, #8d6024); box-shadow: 0 0 0 3px #fff2c4; }
+/* kenar okları: sürüklemenin düğmeli karşılığı */
+.kenarD { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 56px; border-radius: 12px; border: 2px solid #6b4a24;
+  background: rgba(36,22,11,.72); color: var(--yazi); display: grid; place-items: center; padding: 0; cursor: pointer; z-index: 3; touch-action: none; }
+#dSol { left: 10px; }
+#dSag { right: 10px; }
+body.yatay #dSol { top: 62%; }
+body.yatay #dSag { top: 62%; }
+button.kucuk.kapaliSes { color: #ffb08a; }
+/* kuyruk: sıradaki kuklanın sınıf simgesi */
+.pip { display: inline-grid; place-items: center; }
+.pip.dolu { width: 14px; height: 14px; border-radius: 4px; background: #c9b48e; color: #24160b; }
+.pip.dolu svg { width: 11px; height: 11px; }
+#dKuyruk .uretim { background: #c9b48e; }
+/* üstün kukla düğmesi varken (Tam Perde) panel bir sütun genişler */
+body.dikey.ustunVar #panel { grid-template-columns: repeat(5, 1fr); }
+body.yatay.ustunVar #panel { grid-template-columns: repeat(9, minmax(48px, 1fr)); }
+body.ustunVar .dg { font-size: 13px; }
+#dBirim3 { border-color: #fff2c4; }
+/* rehber kartı + vurgulanan düğme */
+#rehber { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(92%, 520px); z-index: 12; padding: 12px 14px; border-radius: 14px;
+  background: rgba(24,14,6,.96); border: 2px solid var(--pirinc); display: grid; gap: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+#rehber .rMetin { margin: 0; font-size: 16px; line-height: 1.45; color: #fbeccb; }
+#rehber .rMetin b { color: var(--pirinc); font-family: var(--es); margin-right: 4px; }
+#rehber .rSatir { display: flex; gap: 8px; }
+#rehber .rSatir .bd { flex: 1; min-height: 48px; }
+.vurgu { outline: 4px solid #fff2c4; outline-offset: 2px; animation: vurgu 1s infinite alternate; position: relative; z-index: 11; }
+@keyframes vurgu { from { outline-color: #fff2c4; } to { outline-color: #d9a94e; } }
+body.yatay #rehber { top: 45%; width: min(70%, 520px); }
+body.dikey #rehber { top: 25%; }
+
 </style>
 </head>
 <body>
@@ -230,6 +266,7 @@ body.alcak #ekran .kart { gap: 8px; }
       <div id="ustDugmeler">
         <button id="dBilgi" class="kucuk" aria-label="Bilgi kipi">i</button>
         <button id="dHiz" class="kucuk" aria-label="Hız">1×</button>
+        <button id="dSes" class="kucuk" aria-label="Sesi kapat"></button>
         <button id="dDur" class="kucuk" aria-label="Duraklat"><svg viewBox="0 0 20 20" width="18" height="18"><rect x="4" y="3" width="4" height="14" fill="currentColor"/><rect x="12" y="3" width="4" height="14" fill="currentColor"/></svg></button>
       </div>
     </div>
@@ -237,6 +274,8 @@ body.alcak #ekran .kart { gap: 8px; }
       <canvas id="tuval"></canvas>
       <div id="cerceve"></div>
       <button id="dCephe" hidden>Cepheyi izle</button>
+      <button id="dSol" class="kenarD" aria-label="Sola kaydır"><svg viewBox="0 0 20 20" width="22" height="22"><path d="M13 3 L5 10 L13 17" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></button>
+      <button id="dSag" class="kenarD" aria-label="Sağa kaydır"><svg viewBox="0 0 20 20" width="22" height="22"><path d="M7 3 L15 10 L7 17" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></button>
       <div id="hayali" hidden></div>
       <div id="duyuru" aria-live="polite"></div>
     </div>
@@ -247,13 +286,14 @@ body.alcak #ekran .kart { gap: 8px; }
     </div>
     <div id="panel"></div>
     <div id="burcPanel" hidden></div>
+    <div id="rehber" hidden></div>
   </div>
   <div id="ekran"></div>
   <div id="modal" hidden></div>
   <div id="bildirim" aria-live="polite"></div>
 </div>
 <script>
-globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.24-0605";
+globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.24-1417";
 
 // ===== cekirdek/temel.js =====
 // DEVRAN — temel yardımcılar (DOM'a dokunmaz; tarayıcı + Node)
@@ -357,6 +397,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   };
 
   V.birim = function (cag, sinif) {
+    if (sinif === 3) return V.ustun(cag);
     const t = TABAN[sinif];
     const f = FARK[cag][sinif];
     const g = V.guc(cag), b = V.bedel(cag);
@@ -375,9 +416,31 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     };
   };
 
-  // Burçlar: [hızlı, ağır]
+  // Üstün kukla (Tam Perde'de yalnız son çağda): ağır sınıftan çok daha dayanıklı, pahalı, yavaş üretilir
+  V.ustun = function (cag) {
+    const k = V.birim(cag, 2);
+    return { cag: cag, s: 3, can: k.can * 3.4, hasar: k.hasar * 2.4, aralik: 1.25, menzil: 42, hiz: 30, maliyet: Math.round(k.maliyet * 3.6), sure: 7, en: 34, yapi: 2.2 };
+  };
+
+  // Kamera: dünya x'ini görünür genişliğe göre saha içinde tutar (saf hesap; cizim.js ve testler kullanır)
+  V.kameraSinir = function (x, visW) {
+    if (visW >= 1720) return 800;
+    return Math.min(1660 - visW / 2, Math.max(visW / 2 - 60, x));
+  };
+
+  // Burç yuvası satın alma bedeli (index = şu anki yuva sayısı)
+  V.YUVA_BEDEL = [0, 140, 380, 850, 1600];
+
+  // Tam Perde: tek uzun savaş (6 çağ). gelir = düşman gelir çarpanı (zorluk kademesine göre)
+  // Ölçüm: araclar/denge.mjs tam (betikli oyuncu Kolay'da çoğunlukla kazanır, Zor'da çoğunlukla kaybeder)
+  V.TAM = { gelir: [0.55, 0.9, 1.55], gelirK: 1.3, cagEsikK: 3, cagBedelK: 0, otagK: 1.2, otagEk: 3000, kusatma: 2, burcHasarK: 0.6, yapiTavan: 1.2,
+    uzatma: 1080, rampa: 420, yuvaMax: 3, hunerBekK: 1.35, hunerHasarK: 0.8, kayipSan: 0.2,
+    baslangicBurc: true, yz: [{ hata: 0.12, tepkiK: 0.7 }, {}, {}] };
+
+  // Burçlar: [hızlı, ağır, yavaşlatan (yalnız Tam Perde)]
   V.burc = function (cag, tur) {
     const g = V.guc(cag), b = V.bedel(cag);
+    if (tur === 2) return { cag: cag, tur: 2, hasar: 4 * g, aralik: 1.3, menzil: 300, alan: 34, maliyet: Math.round(105 * b), mermi: 0, yavas: 0.4, yavasSure: 1.8 };
     if (tur === 0) return { cag: cag, tur: 0, hasar: 7 * g, aralik: 0.85, menzil: 285, alan: 0, maliyet: Math.round(85 * b), mermi: cag >= 4 ? 2 : 0 };
     return { cag: cag, tur: 1, hasar: 26 * g, aralik: 2.8, menzil: 330, alan: 55, maliyet: Math.round(135 * b), mermi: 1 };
   };
@@ -431,6 +494,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       gelir: 1, odul: 1, san: 1, uretim: 1, burcHasar: 1, burcMenzil: 1, hunerBekleme: 1, hunerHasar: 1, otagCan: 1,
       can0: 1, can1: 1, can2: 1, hasar0: 1, hasar1: 1, hasar2: 1, hiz0: 1, hiz1: 1, hiz2: 1,
       maliyet0: 1, maliyet1: 1, maliyet2: 1, menzil0: 1, menzil1: 1, menzil2: 1,
+      can3: 1, hasar3: 1, hiz3: 1, maliyet3: 1, menzil3: 1,
       karsit: 0, yenilenme: 0, onarim: 0, oncu: 0, cagIndirim: 1,
     };
   };
@@ -467,7 +531,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   D.yon = yon;
 
   function yeniIstat() {
-    return { uretilen: [0, 0, 0], oldurulen: 0, kaybedilen: 0, otagHasar: 0, otagHasarOran: 0, akceToplam: 0, enCag: 1, huner: 0, burc: 0, satilan: 0, direnis: 0 };
+    return { uretilen: [0, 0, 0, 0], oldurulen: 0, kaybedilen: 0, otagHasar: 0, otagHasarOran: 0, akceToplam: 0, enCag: 1, huner: 0, burc: 0, satilan: 0, direnis: 0 };
   }
 
   D.yeniMac = function (ayar) {
@@ -479,8 +543,13 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       birimler: [[], []], mermiler: [], bekleyenHuner: [], olaylar: [],
       sessiz: !!ayar.sessiz, cagSiniri: ayar.cagSiniri || 6, deg: {}, sonsuz: !!ayar.sonsuz, kat: 1,
       kilit: ayar.kilit || null, idSay: 1, ruzgar: { yon: 0, sure: 0, sonraki: 25 }, taraflar: [],
-      uzatma: ayar.uzatma === false ? Infinity : V.UZATMA,
+      uzatma: ayar.uzatma === false ? Infinity : ayar.uzatmaSure || V.UZATMA,
+      // Tam Perde bayrakları (yoksa eski kipler aynen çalışır)
+      tam: !!ayar.tam, hunerGenis: !!ayar.hunerGenis, ustun: !!ayar.ustun, kayipSan: ayar.kayipSan || 0,
+      burcTurSay: ayar.burcTur || 2, cagEsikK: ayar.cagEsikK || 1, kusatma: ayar.kusatma || V.KUSATMA,
+      cagBedelK: ayar.cagBedelK != null ? ayar.cagBedelK : 1, burcHasarK: ayar.burcHasarK || 1, yapiTavan: ayar.yapiTavan || 99,
     };
+    mac.cagEsik = function (cag) { return V.SAN_ESIK[cag] * mac.cagEsikK; };
     (ayar.degistirici || []).forEach(function (d) { mac.deg[d] = true; });
 
     function olay(o) { if (!mac.sessiz) mac.olaylar.push(o); }
@@ -489,7 +558,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       let k = T.m.otagCan;
       if (T.dev) k *= T.dev.v.canK;
       if (mac.sonsuz && T.i === 1) k *= 1 + 0.12 * (mac.kat - 1);
-      return V.otagCan(T.cag) * k * (T.otagK || 1);
+      return V.otagCan(T.cag) * k * (T.otagK || 1) + (ayar.otagEk || 0);
     }
     function otagGuncelle(T) {
       const oran = T.otag.max > 0 ? T.otag.can / T.otag.max : 1;
@@ -502,13 +571,15 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       if (a.mod) for (const k in a.mod) { if (k in m) m[k] = a.mod[k]; }
       const T = {
         i: i, akce: a.baslangicAkce != null ? a.baslangicAkce : 30, san: 0, cag: 1,
-        otag: { can: 1, max: 1 }, kuyruk: [], burc: [], yuva: a.yuva || 2, kuyrukMax: a.kuyrukMax || 5,
+        otag: { can: 1, max: 1 }, kuyruk: [], burc: [], yuva: a.yuva || 2, yuvaMax: 0, kuyrukMax: a.kuyrukMax || 5,
         huner: { bekleme: 8 }, sancak: "hucum", ferman: [], bekleyenFerman: null, yenileHak: a.yenileHak || 0,
         direnis: { kullanildi: false, sure: 0 }, m: m, gelirCarpan: a.gelirCarpan || 1, otagK: a.otagK || 1,
-        istat: yeniIstat(), dev: null, oncuT: 20,
+        istat: yeniIstat(), dev: null, oncuT: 20, rampa: a.rampa || null,
       };
+      T.yuvaMax = Math.max(T.yuva, a.yuvaMax || 0);
       for (let k = 0; k < T.yuva; k++) T.burc.push(null);
-      if (mac.deg.erken && mac.cagSiniri >= 2) { T.cag = 2; T.san = V.SAN_ESIK[2]; }
+      if (a.baslangicBurc) T.burc[0] = { v: V.burc(T.cag, 0), bek: 0.6, yuva: 0 };
+      if (mac.deg.erken && mac.cagSiniri >= 2) { T.cag = 2; T.san = mac.cagEsik(2); }
       if (i === 1 && ayar.dev != null) {
         const v = V.DEV[ayar.dev];
         T.dev = { v: v, faz: 1, bek: v.aralik, cagirT: v.cagirAra, id: v.id };
@@ -527,7 +598,9 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     function maliyet(T, cag, s) { return Math.round(V.birim(cag, s).maliyet * T.m["maliyet" + s]); }
     mac.maliyet = function (tr, s) { const T = mac.taraflar[tr]; return maliyet(T, T.cag, s); };
     mac.burcBedel = function (tr, tur) { const T = mac.taraflar[tr]; return V.burc(T.cag, tur).maliyet; };
-    mac.cagBedel = function (tr) { const T = mac.taraflar[tr]; return Math.round(V.CAG_BEDEL[T.cag + 1] * T.m.cagIndirim); };
+    mac.yuvaBedel = function (tr) { const T = mac.taraflar[tr]; return T.yuva < T.yuvaMax ? V.YUVA_BEDEL[Math.min(T.yuva, V.YUVA_BEDEL.length - 1)] : Infinity; };
+    mac.ustunAcik = function (tr) { return mac.ustun && mac.taraflar[tr].cag >= mac.cagSiniri; };
+    mac.cagBedel = function (tr) { const T = mac.taraflar[tr]; return Math.round(V.CAG_BEDEL[T.cag + 1] * T.m.cagIndirim * mac.cagBedelK); };
 
     function birimYap(tr, cag, s) {
       const T = mac.taraflar[tr], b = V.birim(cag, s), m = T.m;
@@ -563,7 +636,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     function vurOtag(tr, hasar, kaynakTr) {
       const T = mac.taraflar[tr], K = mac.taraflar[kaynakTr];
       if (T.otag.koruma > 0 || T.otag.can <= 0) return;
-      const h = Math.min(hasar * V.KUSATMA, T.otag.can);
+      const h = Math.min(hasar * mac.kusatma, T.otag.can);
       T.otag.can -= h;
       K.istat.otagHasar += h;
       K.istat.otagHasarOran += h / T.otag.max;
@@ -586,7 +659,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       const T = mac.taraflar[tr];
       switch (k.t) {
         case "uret": {
-          if (!sinifIzin(k.s)) return false;
+          if (!(k.s >= 0 && k.s <= 3) || !sinifIzin(k.s)) return false;
+          if (k.s === 3 && !mac.ustunAcik(tr)) return false;
           const c = maliyet(T, T.cag, k.s);
           if (T.akce < c || T.kuyruk.length >= T.kuyrukMax || nufus(tr) >= V.NUFUS) return false;
           T.akce -= c;
@@ -604,7 +678,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         case "cag": {
           if (!izin("cag") || T.cag >= mac.cagSiniri || T.bekleyenFerman) return false;
           const c = mac.cagBedel(tr);
-          if (T.san < V.SAN_ESIK[T.cag + 1] || T.akce < c) return false;
+          if (T.san < mac.cagEsik(T.cag + 1) || T.akce < c) return false;
           T.akce -= c;
           T.cag++;
           T.istat.enCag = Math.max(T.istat.enCag, T.cag);
@@ -632,12 +706,23 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
           if (!izin("burc")) return false;
           const y = k.yuva | 0;
           if (y < 0 || y >= T.yuva || T.burc[y]) return false;
+          if ((k.tur | 0) < 0 || (k.tur | 0) >= mac.burcTurSay) return false;
           const b = V.burc(T.cag, k.tur | 0);
           if (T.akce < b.maliyet) return false;
           T.akce -= b.maliyet;
           T.burc[y] = { v: b, bek: 0.6, yuva: y };
           T.istat.burc++;
           olay({ t: "burcKur", tr: tr, yuva: y, cag: T.cag, tur: b.tur });
+          return true;
+        }
+        case "yuva": {
+          if (!izin("burc")) return false;
+          const c = mac.yuvaBedel(tr);
+          if (!(c < Infinity) || T.akce < c) return false;
+          T.akce -= c;
+          T.yuva++;
+          T.burc.push(null);
+          olay({ t: "yuvaAl", tr: tr, yuva: T.yuva - 1 });
           return true;
         }
         case "sat": {
@@ -656,9 +741,18 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
           if (!E) return false;
           const h = V.huner(T.cag);
           const d = yon(tr);
-          const x0 = E.x - d * 20, x1 = E.x + d * (h.alan || 200);
+          let x0 = E.x - d * 20, x1 = E.x + d * (h.alan || 200);
+          let bekK = 1;
+          if (mac.hunerGenis) {
+            // Tam Perde: bütün sahaya iner (daha az hasar, daha uzun bekleme)
+            x0 = otagOn(tr); x1 = otagOn(1 - tr);
+            h.hasar *= V.TAM.hunerHasarK;
+            if (h.tur === "zincir") h.sayi = 14;
+            if (h.tur === "itme") h.itme *= 0.6;
+            bekK = V.TAM.hunerBekK;
+          }
           mac.bekleyenHuner.push({ tr: tr, h: h, kalan: h.gecikme, x0: Math.min(x0, x1), x1: Math.max(x0, x1) });
-          T.huner.bekleme = h.bekleme * T.m.hunerBekleme;
+          T.huner.bekleme = h.bekleme * T.m.hunerBekleme * bekK;
           T.istat.huner++;
           olay({ t: "huner", tr: tr, cag: T.cag, x: (x0 + x1) / 2, x0: x0, x1: x1, gecikme: h.gecikme });
           return true;
@@ -736,7 +830,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
               if (uzak) mermiAt(tr, E, h, u.s === 1 ? u.cag : 10 + u.cag, u.s === 2 ? 40 : 0, u.x + d * 8, u.s === 2 ? 300 : 460).s = u.s;
               else vurBirim(E, h, tr, u.s === 2 ? 2 : 1);
             } else {
-              const h = u.hasar * u.yapi;
+              const h = u.hasar * Math.min(u.yapi, mac.yapiTavan);
               if (uzak) mermiAt(tr, null, h, u.s === 1 ? u.cag : 10 + u.cag, 0, u.x + d * 8, 460).s = u.s;
               else vurOtag(1 - tr, h, tr);
             }
@@ -757,8 +851,9 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         const uz = Math.abs(E.x - V.OTAG_X[tr]);
         if (uz <= b.v.menzil * T.m.burcMenzil * sis) {
           b.bek = b.v.aralik;
-          const mm = mermiAt(tr, E, b.v.hasar * T.m.burcHasar, 20 + b.v.cag * 2 + b.v.tur, b.v.alan, V.OTAG_X[tr] + yon(tr) * 10, b.v.tur ? 330 : 520);
+          const mm = mermiAt(tr, E, b.v.hasar * T.m.burcHasar * mac.burcHasarK,20 + b.v.cag * 2 + (b.v.tur === 1 ? 1 : 0), b.v.alan, V.OTAG_X[tr] + yon(tr) * 10, b.v.tur === 1 ? 330 : 520);
           mm.burc = y;
+          if (b.v.yavas) { mm.yavas = b.v.yavas; mm.yavasSure = b.v.yavasSure; }
           olay({ t: "burcAt", tr: tr, yuva: y, cag: b.v.cag, tur: b.v.tur });
         }
       }
@@ -785,7 +880,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
           const a = mac.birimler[dusman];
           for (let j = 0; j < a.length; j++) {
             const u = a[j];
-            if (Math.abs(u.x - m.x1) <= m.alan) vurBirim(u, m.s >= 0 ? m.hasar * (u === h ? 1 : 0.6) : m.hasar, m.tr, 3);
+            if (Math.abs(u.x - m.x1) <= m.alan) {
+              vurBirim(u, m.s >= 0 ? m.hasar * (u === h ? 1 : 0.6) : m.hasar, m.tr, 3);
+              if (m.yavas && !u.dev) { u.yavasT = Math.max(u.yavasT, m.yavasSure); u.yavasK = Math.min(u.yavasK, 1 - m.yavas); }
+            }
           }
         } else if (h) vurBirim(h, m.hasar, m.tr, m.s === 1 ? 4 : 3);
         void K;
@@ -927,6 +1025,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         K.san += u.maliyet * 0.6 * K.m.san;
         K.istat.oldurulen++;
         T.istat.kaybedilen++;
+        if (mac.kayipSan) T.san += u.maliyet * mac.kayipSan * T.m.san; // kendi kaybından da biraz deneyim
         olay({ t: "olum", tr: tr, s: u.s, cag: u.cag, x: u.x, id: u.id, serit: u.serit, akce: akce, u: u });
       }
       a.length = w;
@@ -934,7 +1033,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
 
     function tarafAdim(T) {
       const tr = T.i;
-      let gelirK = T.gelirCarpan * T.m.gelir * (mac.deg.kitlik ? 0.78 : 1);
+      let gc = T.gelirCarpan;
+      // gelir rampası (Tam Perde): zorluk farkı açılışta küçük, rampa süresince tam değerine çıkar
+      if (T.rampa) { const f = Math.min(1, mac.t / T.rampa.sure); gc = T.rampa.bas + (gc - T.rampa.bas) * f; }
+      let gelirK = gc * T.m.gelir * (mac.deg.kitlik ? 0.78 : 1);
       if (mac.sonsuz && tr === 1) gelirK *= 1 + mac.t / 900;
       const g = V.gelir(T.cag) * gelirK * DT;
       T.akce += g;
@@ -985,7 +1087,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       T.cag = Math.max(T.cag, Math.min(mac.cagSiniri, mac.kat));
       T.gelirCarpan *= 1.15;
       T.akce = 60 * V.bedel(T.cag);
-      T.san = V.SAN_ESIK[T.cag];
+      T.san = mac.cagEsik(T.cag);
       T.kuyruk.length = 0;
       for (let y = 0; y < T.burc.length; y++) T.burc[y] = null;
       T.bekleyenFerman = null;
@@ -1101,7 +1203,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   function orduDegeri(mac, tr) {
     const a = mac.birimler[tr];
     let v = 0;
-    const s = [0, 0, 0];
+    const s = [0, 0, 0, 0];
     for (let i = 0; i < a.length; i++) {
       const u = a[i];
       const d = u.maliyet * (0.4 + 0.6 * u.can / u.max);
@@ -1155,7 +1257,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
 
     function sinifSec(T, ben, o2) {
       const w = (AGIRLIK[kis] || AGIRLIK.dengeli).slice();
-      const k = kis === "karsitci" ? 1.6 : 0.7;
+      const k = kis === "karsitci" ? 1.6 : mac.tam ? 1.2 : 0.7; // Tam Perde: rakip orduya daha çok karşılık verir (tek tip ordu ezemez)
       const top = o2.v || 1;
       for (let x = 0; x < 3; x++) w[KARSI[x]] += (o2.s[x] / top) * k;
       // düşmanın üstün geldiği sınıftan kaçın
@@ -1194,7 +1296,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       // çağ planı
       let biriktir = 0;
       if (mac.izin("cag") && T.cag < mac.cagSiniri && !o.cagYok) {
-        const esik = V.SAN_ESIK[T.cag + 1];
+        const esik = mac.cagEsik(T.cag + 1);
         const c = mac.cagBedel(tr);
         const geride = mac.taraflar[1 - tr].cag > T.cag;
         if (T.san >= esik) {
@@ -1204,14 +1306,15 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
           else if (geride) biriktir = c * 0.7;
         } else if (T.san >= esik * (kis === "zengin" ? 0.6 : 0.85) && !tehdit) biriktir = c * (kis === "zengin" ? 1 : 0.6);
       }
-      if (kis === "baskinci") biriktir *= 0.5;
+      // Tam Perde: rakip iki çağ öndeyse baskıncı da çağ için biriktirir (yoksa eski çağda takılır)
+      if (kis === "baskinci" && !(mac.tam && mac.taraflar[1 - tr].cag >= T.cag + 2)) biriktir *= 0.5;
 
       // hüner
       if (mac.izin("huner") && T.huner.bekleme <= 0 && dE) {
         let say = 0;
         const a = mac.birimler[1 - tr];
-        for (let i = 0; i < a.length; i++) if (Math.abs(a[i].x - dE.x) < 200) say++;
-        if (say >= 3 || tehditMesafe < 300 || (say >= 1 && r() < 0.08)) mac.komut(tr, { t: "huner" });
+        for (let i = 0; i < a.length; i++) if (mac.hunerGenis || Math.abs(a[i].x - dE.x) < 200) say++;
+        if (say >= (mac.hunerGenis ? 5 : 3) || tehditMesafe < 300 || (say >= 1 && r() < 0.08)) mac.komut(tr, { t: "huner" });
       }
 
       // burç
@@ -1223,15 +1326,23 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         const bos = T.burc.indexOf(null);
         const burcSay = T.yuva - T.burc.filter(function (b) { return !b; }).length;
         if (bos >= 0 && tehdit && burcSay === 0 && mac.t > 40) biriktir = Math.max(biriktir, mac.burcBedel(tr, 0));
+        // yuva satın alma (Tam Perde): boş yuva yoksa ve akçe bolsa
+        if (bos < 0 && T.yuva < T.yuvaMax && mac.t > 60 && !tehdit) {
+          const yb = mac.yuvaBedel(tr);
+          if (T.akce >= yb * (kis === "kaleci" ? 1.1 : 1.5) + biriktir) mac.komut(tr, { t: "yuva" });
+        }
         if (bos >= 0) {
           const istek = kis === "kaleci" ? mac.t > 15 : (mac.t > 70 && T.akce > biriktir + 80) || tehdit;
-          const ttur = r() < (kis === "kaleci" ? 0.5 : 0.62) ? 0 : 1;
+          let ttur = r() < (kis === "kaleci" ? 0.5 : 0.62) ? 0 : 1;
+          if (mac.burcTurSay > 2 && r() < 0.25) ttur = 2;
           if (istek && T.akce >= mac.burcBedel(tr, ttur) + (tehdit ? 0 : biriktir * 0.5)) mac.komut(tr, { t: "burc", yuva: bos, tur: ttur });
         }
       }
 
       // birim üretimi
       const kuyrukHedef = tehdit ? 4 : kis === "baskinci" ? 3 : 2;
+      // üstün kukla (Tam Perde, son çağ): akçe bolsa ara ara
+      if (mac.ustunAcik(tr) && o.tek == null && T.kuyruk.length < kuyrukHedef && T.akce >= mac.maliyet(tr, 3) + biriktir * 0.5 && r() < 0.5) mac.komut(tr, { t: "uret", s: 3 });
       for (let deneme = 0; deneme < 2 && T.kuyruk.length < kuyrukHedef; deneme++) {
         if (plan < 0 || !izinliSinif(plan)) plan = sinifSec(T, ben, o2);
         if (plan < 0) break;
@@ -1378,6 +1489,26 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         { gelirCarpan: dusmanGelir, baslangicAkce: 30, otagK: def && def.otagK && tur === "sefer" ? def.otagK : 1 },
       ],
     };
+    if (tur === "tam") {
+      // Tam Perde: tek uzun savaş, 1. çağdan 6. çağa; yuvalar satın alınır, hüner bütün sahaya iner, son çağda üstün kukla
+      const TM = V.TAM;
+      Object.assign(ayar, { tam: true, cagSiniri: 6, degistirici: [], kilit: null, dev: null, hunerGenis: true, ustun: true, kayipSan: TM.kayipSan, burcTur: 3, cagEsikK: TM.cagEsikK, uzatmaSure: TM.uzatma, kusatma: TM.kusatma, otagEk: TM.otagEk, cagBedelK: TM.cagBedelK, yapiTavan: TM.yapiTavan });
+      ayar.taraflar[0].yuva = Math.max(1, tA.yuva - 1);
+      ayar.taraflar[0].yuvaMax = TM.yuvaMax;
+      ayar.taraflar[0].otagK = TM.otagK;
+      ayar.taraflar[0].baslangicBurc = TM.baslangicBurc;
+      ayar.taraflar[0].gelirCarpan = TM.gelirK;
+      ayar.burcHasarK = TM.burcHasarK;
+      ayar.taraflar[1] = { gelirCarpan: TM.gelir[z] * TM.gelirK, baslangicAkce: 30, otagK: TM.otagK, yuva: 1, yuvaMax: TM.yuvaMax, baslangicBurc: TM.baslangicBurc,
+        rampa: TM.rampa ? { bas: TM.gelirK, sure: TM.rampa } : null };
+      return {
+        ayar: ayar,
+        yz: Object.assign({ kisilik: V.KISILIK[(tohum >>> 0) % V.KISILIK.length], zorluk: z }, TM.yz[z]),
+        hunerHazir: tA.hunerHazir,
+        dusmanGelir: TM.gelir[z],
+        hedef: 0,
+      };
+    }
     if (tur === "sonsuz") {
       ayar.sonsuz = true;
       ayar.cagSiniri = 2;
@@ -1500,7 +1631,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     perdeyiAc: "Perdeyi aç",
     devam: "Devam",
     caglar: ["", "Bozkır", "Tunç", "Kale", "Barut", "Buhar", "Kıvılcım", "Hayal"],
-    siniflar: ["Kalkan", "Menzil", "Vurucu"],
+    siniflar: ["Kalkan", "Menzil", "Vurucu", "Üstün"],
+    ustunBirim: { 1: "Pehlivan", 2: "Pehlivan", 3: "Pehlivan", 4: "Pehlivan", 5: "Pehlivan", 6: "Kıvılcım Pehlivanı", 7: "Hayal Pehlivanı" },
     birimler: {
       1: ["Mızraklı Yaya", "Okçu", "Atlı Akıncı"],
       2: ["Kalkanlı", "Ciritçi", "Savaş Arabası"],
@@ -1514,7 +1646,24 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       1: ["Gözcü", "Taş Atar"], 2: ["Tunç Yay", "Kaynar Kazan"], 3: ["Burç Okçusu", "Mancınık"],
       4: ["Darbzen", "Havan"], 5: ["Çarklı Tabya", "Buhar Topu"], 6: ["Kıvılcım Burcu", "Ray Topu"], 7: ["Fener", "Ayna"],
     },
-    burcTur: ["hızlı", "ağır"],
+    burcTur: ["hızlı", "ağır", "yavaşlatan"],
+    burclar3: { 1: "Kement Atar", 2: "Çengel Kulesi", 3: "Zift Oluğu", 4: "Sis Kovanı", 5: "Buhar Püskürtücü", 6: "Ağ Topu", 7: "Gölge Ağı" },
+    tam: {
+      ad: "Tam Perde", not: "Tek uzun savaş · 6 çağ", aciklama: "İki otağ, tek gece. Bozkırdan Kıvılcım çağına kadar perde inmez: deneyimle çağ atla, yuva alıp burç kur, hüner bütün sahaya iner, son çağda Pehlivan çıkar.",
+      zorlukSec: "Zorluk seç", zorlukNot: ["Düşman geliri düşük, savruk oynar", "Denk rakip", "Düşman zengin ve çevik"],
+      enIyi: "En iyi süre", kazanilan: "Kazanılan", yuvaAl: "Yuva al", yuvaDolu: "Bütün yuvalar açık", zorluk: "Zorluk", zorlukDegis: "Zorluğu değiştir",
+      enCag: "Ulaşılan çağ", burcKurulan: "Kurulan burç", hunerKullanilan: "Hüner", toplamAkce: "Toplam akçe", sonCagda: "son çağda",
+      hunerGenis: "Bütün sahaya iner.",
+    },
+    rehber: [
+      ["dBirim0", "Kukla düğmeleri: dokun, kukla sıraya girsin. Bedel düğmenin üstünde; akçe yetmezse düğme soluklaşır."],
+      ["dKuyruk", "Kuyruk: en çok 5 kukla. Sıradakiler burada görünür; dokunursan sonuncusu iade edilir."],
+      ["dBurc", "Burç: otağına kule kur, akçeyle yeni yuva aç, eskiyen burcu yarı bedeline sat. Burçlar menzildeki düşmana kendiliğinden atar."],
+      ["dHuner", "Hüner: bütün sahaya iner. Dolunca dokun, sonra yeniden dolmasını bekle."],
+      ["dCag", "Çağ atla: şan (deneyim) dolunca açılır. Düşman devirdikçe, kendi kuklan düştükçe de biraz şan gelir."],
+      ["mini", "Saha ekrandan geniş: perdeyi sürükle, kenar oklarını ya da küçük haritayı kullan."],
+    ],
+    rehberIleri: "İleri", rehberAtla: "Atla", rehberBitti: "Başla",
     hunerler: { 1: "Ok Yağmuru", 2: "Toz Fırtınası", 3: "Taş Sağanağı", 4: "Lağım", 5: "Kızgın Buhar", 6: "Yıldırım Zinciri", 7: "Perde Yırtığı" },
     hunerAciklama: {
       hasar: "Düşmanın ön kümesine alan hasarı.", yavas: "Ön kümeyi yavaşlatır ve yıpratır.", itme: "Patlama: hasar verir, geri iter.",
@@ -1662,12 +1811,15 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       uzatma: "Uzatma", gun: "Gün", yeniRekor: "Yeni rekor!", ilerleme: "İlerleme", basarimAcildi: "Başarım açıldı",
       perde: "Perde", bolge: "Bölge", kazanmaYildiz: ["Kazan", "Otağ canı ≥ %50", "Hedef sürenin altında"],
       paylasMetin: "DEVRAN · Günün Perdesi: {skor} skor. Geçebilir misin?", baglantiGeldi: "Meydan okuma! Geçilecek skor: {skor}",
-      kontroller: "Klavye: 1-2-3 kukla · Q hüner · E çağ · Boşluk sancak · P duraklat", cevrimdisi: "Çevrimdışı oynanabilir",
+      kontroller: "Klavye: 1-2-3(-4) kukla · Q hüner · E çağ · Boşluk sancak · ←/→ perde · M ses · P duraklat",
+      sesAc: "Sesi aç", sesKapat: "Sesi kapat", solaKay: "Sola kaydır", sagaKay: "Sağa kaydır", sesKapali: "Ses kapalı", sesAcik: "Ses açık", cevrimdisi: "Çevrimdışı oynanabilir",
       surum: "Sürüm", sesYok: "", kolay: "Kolay", yenidenBasla: "Bölümü yeniden başlat",
       gelirCarpan: "Gelir çarpanı", senin: "Senin", zorlukAciklama: "YZ tepki süresi, hata oranı ve gelir çarpanı değişir.",
       bolgeKilit: "Önceki bölgeyi bitir.", perdeKilit: "Önceki perdeyi kazan.",
     },
   };
+  D.birimAdi = function (cag, s) { return s === 3 ? D.METIN.ustunBirim[cag] : D.METIN.birimler[cag][s]; };
+  D.burcAdi = function (cag, tur) { return tur === 2 ? D.METIN.burclar3[cag] : D.METIN.burclar[cag][tur]; };
   // Basit şablon doldurma
   D.m = function (metin, veri) {
     return String(metin).replace(/\{(\w+)\}/g, function (_, k) { return veri && veri[k] != null ? veri[k] : ""; });
@@ -3293,6 +3445,20 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   function rigKur(cag, s, tr) {
     const tk = TAKIM[tr];
     let p, olcek = 1, boy = 56, binek = false;
+    if (s === 3) {
+      // Pehlivan (üstün kukla): iri gövde, sorguçlu miğfer, iki elde ağır silah; arkasında sancak
+      CARPAN = 1.6;
+      const ileri = cag >= 6;
+      p = insan(tk, tr, { silah: ileri ? "enerji" : "topuz", arka: kalkanKol(tk, ileri ? "enerji" : "kare"), govde: ileri ? "robot" : "zirh", bas: "migfer", onde: true });
+      const sorguc = parca(-8, -34, 16, 20, function (c) {
+        c.beginPath(); c.moveTo(0, -16); c.quadraticCurveTo(7, -30, 2, -33); c.quadraticCurveTo(-2, -26, -3, -16); c.closePath(); boya(c, tk.a, 0.8);
+        cizgi(c, [0, -16, 0, -20], 1, METAL);
+      });
+      p.push([sorguc, 0.5, -41, "bs", true]);
+      p.unshift([bayrak(tr, tk), -12, -16, "sabit", true]);
+      CARPAN = 1;
+      return { p: p, olcek: 1.6, boy: 92, binek: false, s: s, cag: cag };
+    }
     if (s === 0) {
       const sec = [null,
         { silah: "mizrak", arka: kalkanKol(tk, "el") },
@@ -3503,7 +3669,12 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const tk = TAKIM[tr];
     const sp = parca(-16, -30, 32, 32, function (c) {
       cokgen(c, [-10, 0, 10, 0, 8, -10, -8, -10], AHSAP, 1);
-      if (tur === 0) {
+      if (tur === 2) {
+        // yavaşlatan: çağa göre kement makarası / zift kazanı / püskürtücü
+        if (cag <= 3) { daire(c, 0, -16, 6, AHSAP, 1.2); c.beginPath(); c.arc(0, -16, 3.5, 0, 5.5); c.lineWidth = 0.9; c.strokeStyle = tk.a; c.stroke(); cizgi(c, [5, -18, 13, -22], 1, AHSAP); }
+        else if (cag <= 5) { cokgen(c, [-7, -10, 7, -10, 6, -20, -6, -20], METAL); cizgi(c, [6, -18, 14, -24], 2, METAL); daire(c, 14, -24, 2, tk.g, 0.7); }
+        else { cokgen(c, [-6, -10, 6, -10, 4, -22, -4, -22], METAL); c.beginPath(); c.arc(9, -18, 5, -1.2, 1.2); c.lineWidth = 1; c.strokeStyle = tk.a; c.stroke(); }
+      } else if (tur === 0) {
         if (cag <= 3) { c.beginPath(); c.arc(-2, -16, 8, -1.1, 1.1); c.lineWidth = 1.6; c.strokeStyle = AHSAP; c.stroke(); cizgi(c, [-2, -16, 12, -16], 1, METAL); }
         else if (cag <= 5) { cizgi(c, [-6, -14, 14, -18], 2.6, METAL); daire(c, -6, -14, 3, tk.g, 0.8); }
         else { cizgi(c, [-6, -14, 12, -18], 2, METAL); daire(c, 12, -18, 2.6, tk.a, 0.8); }
@@ -3707,10 +3878,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   };
 
   // ---------- kamera ----------
-  function kamSinir(x) {
-    if (visW >= 1720) return 800;
-    return D.sinirla(x, visW / 2 - 60, 1660 - visW / 2);
-  }
+  function kamSinir(x) { return V.kameraSinir(x, visW); }
   R.serbest = function (v) { serbest = v; };
   R.kaydir = function (dxCss) { serbest = true; kamX = kamSinir(kamX - dxCss / s); };
   R.git = function (dunyaX) { serbest = true; kamX = kamSinir(dunyaX); };
@@ -4072,7 +4240,9 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       v: 1, yildiz: {}, usta: {}, agac: {}, basarim: {}, gunluk: {}, gizliCag: false, ogretici: false,
       istat: { mac: 0, kazanilan: 0, uretilen: 0, oldurulen: 0, akce: 0, sure: 0, burc: 0, huner: 0, ferman: 0 },
       sonsuzKat: 0, sonsuzSkor: 0,
-      ayar: { muzik: 0.55, efekt: 0.8, hiz: 1, hareket: null, pil: false, titresim: true, zorluk: 1 },
+      // Tam Perde (eski kayıtlarda yoksa birlestir varsayılanı koyar; şema sürümü değişmez)
+      tam: { kazanilan: {}, enIyi: {}, oynanan: 0 }, tamRehber: false,
+      ayar: { muzik: 0.55, efekt: 0.8, hiz: 1, hareket: null, pil: false, titresim: true, zorluk: 1, sessiz: false },
     };
   }
   function birlestir(v) {
@@ -4162,7 +4332,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     0: '<svg viewBox="0 0 20 20"><path d="M10 2 L17 5 V10 C17 14 14 17 10 19 C6 17 3 14 3 10 V5 Z" fill="currentColor"/></svg>',
     1: '<svg viewBox="0 0 20 20"><path d="M3 17 L15 5" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M10 4 H16 V10 Z" fill="currentColor"/><path d="M3 13 L3 17 L7 17" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
     2: '<svg viewBox="0 0 20 20"><path d="M1 15 L10 3 L19 15 H14 L10 9.5 L6 15 Z" fill="currentColor"/></svg>',
+    3: '<svg viewBox="0 0 20 20"><path d="M2 16 L3 6 L7 10 L10 3 L13 10 L17 6 L18 16 Z" fill="currentColor"/></svg>',
   };
+  const SES_ACIK = '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M3 7 H7 L12 3 V17 L7 13 H3 Z" fill="currentColor"/><path d="M14.5 6.5 Q17 10 14.5 13.5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>';
+  const SES_KAPALI = '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M3 7 H7 L12 3 V17 L7 13 H3 Z" fill="currentColor"/><path d="M14 7 L19 13 M19 7 L14 13" stroke="currentColor" stroke-width="1.8"/></svg>';
   H.SVG = SVG;
   const ok = '<svg viewBox="0 0 10 20" style="width:8px"><path d="M2 5 L8 10 L2 15" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>';
   let dg = {}, son = {}, bilgiKipi = false, ikonCag = 0, hayaliT = 0, duyuruT = 0;
@@ -4195,11 +4368,11 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   H.kur = function () {
     const p = $("panel");
     p.innerHTML = "";
-    for (let s = 0; s < 3; s++) {
+    for (let s = 0; s < 4; s++) {
       const b = el("button", "dg birimD");
       b.id = "dBirim" + s;
       b.setAttribute("aria-label", M.siniflar[s]);
-      b.innerHTML = '<canvas class="ikon" width="80" height="80"></canvas><span class="bedel">0</span><span class="rozet">' + SVG[s] + ok + SVG[V.USTUN[s]] + '</span><i class="uretim"></i>';
+      b.innerHTML = '<canvas class="ikon" width="80" height="80"></canvas><span class="bedel">0</span><span class="rozet">' + (s === 3 ? SVG[3] : SVG[s] + ok + SVG[V.USTUN[s]]) + '</span><i class="uretim"></i>';
       dokun(b, function () { D.OYUN.komut({ t: "uret", s: s }); }, function () { H.birimBilgi(s); });
       p.appendChild(b);
       dg["b" + s] = b;
@@ -4216,13 +4389,17 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const san = el("button", "dg", '<span id="sanIk"></span><span class="etiket" id="sanEt"></span>');
     san.id = "dSancak";
     dokun(san, function () { const T = D.OYUN.mac.taraflar[0]; D.OYUN.komut({ t: "sancak", v: T.sancak === "hucum" ? "savun" : "hucum" }); });
-    const kuy = el("button", "dg", '<span class="etiket">' + M.ui.kuyruk + '</span><span class="pipler" id="pipler"></span><span class="alt" id="kuyAlt"></span>');
+    const kuy = el("button", "dg", '<span class="etiket">' + M.ui.kuyruk + '</span><span class="pipler" id="pipler"></span><span class="alt" id="kuyAlt"></span><i class="uretim" id="kuyI"></i>');
     kuy.id = "dKuyruk";
     dokun(kuy, function () { D.OYUN.komut({ t: "iptal" }); });
     [cag, burc, hun, san, kuy].forEach(function (b) { p.appendChild(b); });
     dg.cag = cag; dg.burc = burc; dg.huner = hun; dg.sancak = san; dg.kuyruk = kuy;
 
     $("dDur").addEventListener("click", function () { D.OYUN.duraklat(true, true); });
+    $("dSes").addEventListener("click", function () { D.OYUN.sesDegis(); });
+    H.sesGuncelle();
+    kenarKur($("dSol"), -1);
+    kenarKur($("dSag"), 1);
     $("dHiz").addEventListener("click", function () { D.OYUN.hizDegis(); });
     $("dBilgi").addEventListener("click", function () {
       bilgiKipi = !bilgiKipi;
@@ -4231,6 +4408,33 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     });
     $("hayali").addEventListener("click", function () { $("hayali").hidden = true; });
     $("dCephe").addEventListener("click", function () { D.CIZIM.serbest(false); $("dCephe").hidden = true; });
+  };
+
+  // kenar okları: basılı tutulunca perde kayar (sürüklemenin düğmeli karşılığı)
+  function kenarKur(b, yon) {
+    let raf = 0, son = 0;
+    const adim = function (ts) {
+      const dt = son ? Math.min(0.05, (ts - son) / 1000) : 1 / 60;
+      son = ts;
+      D.CIZIM.kaydir(-yon * 900 * dt);
+      $("dCephe").hidden = false;
+      if (D.OYUN.durdu && D.OYUN.mac) D.OYUN.cizTek();
+      raf = requestAnimationFrame(adim);
+    };
+    const dur = function () { cancelAnimationFrame(raf); raf = 0; son = 0; };
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); if (!raf) raf = requestAnimationFrame(adim); });
+    b.addEventListener("pointerup", dur);
+    b.addEventListener("pointercancel", dur);
+    b.addEventListener("pointerleave", dur);
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    b.addEventListener("click", function (e) { e.preventDefault(); if (e.detail === 0) { D.CIZIM.kaydir(-yon * 240); $("dCephe").hidden = false; } });
+  }
+  H.sesGuncelle = function () {
+    const kapali = !!D.KAYIT.veri && !!D.KAYIT.veri.ayar.sessiz;
+    const b = $("dSes");
+    b.innerHTML = kapali ? SES_KAPALI : SES_ACIK;
+    b.setAttribute("aria-label", kapali ? M.ui.sesAc : M.ui.sesKapat);
+    b.classList.toggle("kapaliSes", kapali);
   };
 
   H.yeniMac = function () {
@@ -4244,6 +4448,9 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const mac = D.OYUN.mac;
     const kilit = mac.kilit;
     for (let s = 0; s < 3; s++) dg["b" + s].classList.toggle("yok", !mac.sinifIzin(s));
+    dg.b3.classList.toggle("yok", !mac.ustun);
+    document.body.classList.toggle("ustunVar", !!mac.ustun);
+    $("rehber").hidden = true;
     dg.cag.classList.toggle("yok", !mac.izin("cag"));
     dg.burc.classList.toggle("yok", !mac.izin("burc"));
     dg.huner.classList.toggle("yok", !mac.izin("huner"));
@@ -4253,12 +4460,15 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   };
 
   function ikonlar(cag) {
-    for (let s = 0; s < 3; s++) {
+    const mac = D.OYUN.mac;
+    for (let s = 0; s < 4; s++) {
+      if (s === 3 && !mac.ustun) continue;
+      const c2 = s === 3 ? mac.cagSiniri : cag;
       const cv = dg["b" + s].querySelector("canvas");
-      const ik = D.KUKLA.ikon(cag, s, 0, 40);
+      const ik = D.KUKLA.ikon(c2, s, 0, 40);
       cv.width = ik.width; cv.height = ik.height;
       cv.getContext("2d").drawImage(ik, 0, 0);
-      dg["b" + s].setAttribute("aria-label", M.birimler[cag][s] + " (" + M.siniflar[s] + ")");
+      dg["b" + s].setAttribute("aria-label", D.birimAdi(c2, s) + " (" + M.siniflar[s] + ")");
     }
   }
 
@@ -4270,8 +4480,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const akce = Math.floor(T.akce);
     yaz($("akce"), "akce", String(akce));
     yaz($("san"), "san", String(Math.floor(T.san)));
-    const esik = V.SAN_ESIK[T.cag + 1];
-    const onceki = V.SAN_ESIK[T.cag];
+    const esik = Math.round(mac.cagEsik(T.cag + 1));
+    const onceki = mac.cagEsik(T.cag);
     const sanOran = T.cag >= mac.cagSiniri ? 1 : D.sinirla((T.san - onceki) / (esik - onceki), 0, 1);
     const sw = Math.round(sanOran * 100) + "%";
     if (son.sw !== sw) { son.sw = sw; $("sanI").style.width = sw; }
@@ -4298,11 +4508,22 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       const w = q && q.s === s ? Math.round((1 - Math.max(0, q.kalan) / q.sure) * 100) + "%" : "0%";
       if (son["bu" + s] !== w) { son["bu" + s] = w; b.querySelector(".uretim").style.width = w; }
     }
+    if (mac.ustun) {
+      const b = dg.b3, acik = mac.ustunAcik(0);
+      const c = acik ? mac.maliyet(0, 3) : 0;
+      const be = b.querySelector(".bedel");
+      yaz(be, "bb3", acik ? String(c) : mac.cagSiniri + ". " + M.ui.cag);
+      sinif(be, "bz3", "az", acik && akce < c);
+      sinif(b, "bk3", "kapali", !acik || akce < c || dolu);
+      const q = T.kuyruk[0];
+      const w = q && q.s === 3 ? Math.round((1 - Math.max(0, q.kalan) / q.sure) * 100) + "%" : "0%";
+      if (son.bu3 !== w) { son.bu3 = w; b.querySelector(".uretim").style.width = w; }
+    }
     // çağ
     const sonCag = T.cag >= mac.cagSiniri;
     const cb = sonCag ? 0 : mac.cagBedel(0);
     yaz($("cagEt"), "cagEt", sonCag ? M.ui.sonCag : M.caglar[T.cag + 1]);
-    yaz($("cagAlt"), "cagAlt", sonCag ? "" : T.san < esik ? M.ui.san + " " + Math.floor(T.san) + "/" + esik : String(cb));
+    yaz($("cagAlt"), "cagAlt", sonCag ? "" : T.san < esik ? M.ui.san + " " + Math.floor(T.san) + "/" + esik : cb > 0 ? String(cb) : M.ui.hazir);
     const cagHazir = !sonCag && T.san >= esik && akce >= cb && !T.bekleyenFerman;
     sinif(dg.cag, "cg", "kapali", !cagHazir);
     sinif(dg.cag, "cgh", "hazir", cagHazir);
@@ -4315,7 +4536,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const hunHazir = hb <= 0 && mac.birimler[1].length > 0;
     sinif(dg.huner, "hn", "kapali", !hunHazir);
     sinif(dg.huner, "hnh", "hazir", hunHazir);
-    const hmax = V.HUNER[T.cag].bekleme * T.m.hunerBekleme;
+    const hmax = V.HUNER[T.cag].bekleme * T.m.hunerBekleme * (mac.hunerGenis ? V.TAM.hunerBekK : 1);
     const hw = Math.round((1 - Math.min(1, hb / hmax)) * 100) + "%";
     if (son.hw !== hw) { son.hw = hw; $("hunI").style.width = hw; }
     // burç
@@ -4331,10 +4552,17 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       dg.sancak.classList.toggle("savun", sv);
     }
     // kuyruk
+    // kuyruk: sıradaki her kuklanın sınıf simgesi + öndekinin ilerlemesi
     let pip = "";
-    for (let i = 0; i < T.kuyrukMax; i++) pip += '<i class="pip' + (i < T.kuyruk.length ? " dolu" : "") + '"></i>';
+    for (let i = 0; i < T.kuyrukMax; i++) {
+      const q = T.kuyruk[i];
+      pip += q ? '<i class="pip dolu s' + q.s + '">' + SVG[q.s] + "</i>" : '<i class="pip"></i>';
+    }
     if (son.pip !== pip) { son.pip = pip; $("pipler").innerHTML = pip; }
     yaz($("kuyAlt"), "kuyAlt", T.kuyruk.length ? "✕" : "");
+    const q0 = T.kuyruk[0];
+    const kw = q0 ? Math.round((1 - Math.max(0, q0.kalan) / q0.sure) * 100) + "%" : "0%";
+    if (son.kw !== kw) { son.kw = kw; $("kuyI").style.width = kw; }
     // burç paneli açıksa
     if (!$("burcPanel").hidden) burcIcerik(false);
     // hız düğmesi
@@ -4344,23 +4572,27 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   // ---------- burç paneli ----------
   function burcIcerik(tam) {
     const mac = D.OYUN.mac, T = mac.taraflar[0];
-    let anahtar = T.cag + ":" + Math.floor(T.akce / 5) + ":" + T.burc.map(function (b) { return b ? b.v.cag + "" + b.v.tur : "-"; }).join(",");
+    let anahtar = T.cag + ":" + T.yuva + ":" + Math.floor(T.akce / 5) + ":" + T.burc.map(function (b) { return b ? b.v.cag + "" + b.v.tur : "-"; }).join(",");
     if (!tam && son.burcA === anahtar) return;
     son.burcA = anahtar;
     let h = '<div class="baslik"><span>' + M.ui.burc + '</span><button class="kucuk" id="burcKapat" aria-label="' + M.ui.kapat + '">✕</button></div><div class="yuvalar">';
     for (let y = 0; y < T.yuva; y++) {
       const b = T.burc[y];
-      h += '<div class="yuva"><div class="ust">' + (y + 1) + ". " + (b ? M.burclar[b.v.cag][b.v.tur] + " (" + M.caglar[b.v.cag] + ")" : M.ui.bos) + "</div>";
+      h += '<div class="yuva"><div class="ust">' + (y + 1) + ". " + (b ? D.burcAdi(b.v.cag, b.v.tur) + " (" + M.caglar[b.v.cag] + ")" : M.ui.bos) + "</div>";
       if (b) h += '<div class="secim"><button class="dg" data-sat="' + y + '">' + M.ui.sat + " +" + Math.floor(b.v.maliyet / 2) + "</button></div>";
       else {
         h += '<div class="secim">';
-        for (let tur = 0; tur < 2; tur++) {
+        for (let tur = 0; tur < mac.burcTurSay; tur++) {
           const bv = V.burc(T.cag, tur);
-          h += '<button class="dg' + (T.akce < bv.maliyet ? " kapali" : "") + '" data-kur="' + y + ":" + tur + '"><span class="etiket">' + M.burclar[T.cag][tur] + '</span><span class="alt">' + bv.maliyet + "</span></button>";
+          h += '<button class="dg' + (T.akce < bv.maliyet ? " kapali" : "") + '" data-kur="' + y + ":" + tur + '" aria-label="' + D.burcAdi(T.cag, tur) + " (" + M.burcTur[tur] + ')"><span class="etiket">' + D.burcAdi(T.cag, tur) + '</span><span class="alt">' + bv.maliyet + "</span></button>";
         }
         h += "</div>";
       }
       h += "</div>";
+    }
+    if (T.yuvaMax > T.yuva) {
+      const yb = mac.yuvaBedel(0);
+      h += '<div class="yuva yeniYuva"><div class="ust">' + (T.yuva + 1) + ". " + M.tam.yuvaAl + '</div><div class="secim"><button class="dg' + (T.akce < yb ? " kapali" : "") + '" data-yuva="1"><span class="etiket">' + M.tam.yuvaAl + '</span><span class="alt">' + yb + "</span></button></div></div>";
     }
     h += "</div>";
     const p = $("burcPanel");
@@ -4378,6 +4610,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         if (!t) return;
         if (t.id === "burcKapat") { H.burcPanel(false); return; }
         if (t.dataset.sat != null) D.OYUN.komut({ t: "sat", yuva: +t.dataset.sat });
+        if (t.dataset.yuva != null) D.OYUN.komut({ t: "yuva" });
         if (t.dataset.kur != null) { const a = t.dataset.kur.split(":"); D.OYUN.komut({ t: "burc", yuva: +a[0], tur: +a[1] }); }
         burcIcerik(true);
       });
@@ -4387,22 +4620,44 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   // ---------- bilgi kartları ----------
   H.birimBilgi = function (s) {
     const mac = D.OYUN.mac, T = mac.taraflar[0];
-    const b = V.birim(T.cag, s);
-    const h = '<p class="baslik2">' + M.birimler[T.cag][s] + '</p><p class="metin">' + M.siniflar[s] + " · " + M.siniflar[V.USTUN[s]] + " → " + M.ui.ustunluk + " ×1,5 · " + M.siniflar[[1, 2, 0][s]] + " ← ×0,75</p>" +
+    const cg = s === 3 ? mac.cagSiniri : T.cag;
+    const b = V.birim(cg, s);
+    const h = '<p class="baslik2">' + D.birimAdi(cg, s) + '</p><p class="metin">' + (s === 3 ? M.siniflar[3] + " · " + M.caglar[cg] + " (" + M.tam.sonCagda + ")" : M.siniflar[s] + " · " + M.siniflar[V.USTUN[s]] + " → " + M.ui.ustunluk + " ×1,5 · " + M.siniflar[[1, 2, 0][s]] + " ← ×0,75") + "</p>" +
       '<table class="tablo"><tr><td>' + M.ui.can + "</td><td>" + Math.round(b.can * T.m["can" + s]) + "</td></tr><tr><td>" + M.ui.hasar + "</td><td>" + Math.round(b.hasar * T.m["hasar" + s]) + " / " + b.aralik.toFixed(1) + " " + M.ui.sn +
-      "</td></tr><tr><td>" + M.ui.menzil + "</td><td>" + Math.round(b.menzil) + "</td></tr><tr><td>" + M.ui.bedel + "</td><td>" + mac.maliyet(0, s) + "</td></tr><tr><td>" + M.ui.uretim + "</td><td>" + (b.sure * T.m.uretim).toFixed(1) + " " + M.ui.sn + "</td></tr></table>";
+      "</td></tr><tr><td>" + M.ui.menzil + "</td><td>" + Math.round(b.menzil) + "</td></tr><tr><td>" + M.ui.bedel + "</td><td>" + Math.round(b.maliyet * T.m["maliyet" + s]) + "</td></tr><tr><td>" + M.ui.uretim + "</td><td>" + (b.sure * T.m.uretim).toFixed(1) + " " + M.ui.sn + "</td></tr></table>";
     D.EKRAN.bilgiKutusu(h);
   };
   H.hunerBilgi = function () {
-    const T = D.OYUN.mac.taraflar[0];
-    const h = V.HUNER[T.cag];
-    D.EKRAN.bilgiKutusu('<p class="baslik2">' + M.hunerler[T.cag] + '</p><p class="metin">' + M.hunerAciklama[h.tur] + " " + M.ui.hasar + ": " + Math.round(V.huner(T.cag).hasar * T.m.hunerHasar) + " · " + Math.round(h.bekleme * T.m.hunerBekleme) + " " + M.ui.sn + "</p>");
+    const mac = D.OYUN.mac, T = mac.taraflar[0];
+    const h = V.HUNER[T.cag], g = mac.hunerGenis;
+    D.EKRAN.bilgiKutusu('<p class="baslik2">' + M.hunerler[T.cag] + '</p><p class="metin">' + (g ? M.tam.hunerGenis : M.hunerAciklama[h.tur]) + " " + M.ui.hasar + ": " + Math.round(V.huner(T.cag).hasar * T.m.hunerHasar * (g ? V.TAM.hunerHasarK : 1)) + " · " + Math.round(h.bekleme * T.m.hunerBekleme * (g ? V.TAM.hunerBekK : 1)) + " " + M.ui.sn + "</p>");
   };
   H.cagBilgi = function () {
     const mac = D.OYUN.mac, T = mac.taraflar[0];
     if (T.cag >= mac.cagSiniri) { D.EKRAN.bilgiKutusu('<p class="metin">' + M.ui.sonCag + "</p>"); return; }
-    D.EKRAN.bilgiKutusu('<p class="baslik2">' + M.caglar[T.cag + 1] + '</p><p class="metin">' + M.hayali.ipucu.cag + "<br>" + M.ui.san + ": " + V.SAN_ESIK[T.cag + 1] + " · " + M.ui.akce + ": " + mac.cagBedel(0) + "</p>");
+    D.EKRAN.bilgiKutusu('<p class="baslik2">' + M.caglar[T.cag + 1] + '</p><p class="metin">' + M.hayali.ipucu.cag + "<br>" + M.ui.san + ": " + Math.round(mac.cagEsik(T.cag + 1)) + (mac.cagBedel(0) > 0 ? " · " + M.ui.akce + ": " + mac.cagBedel(0) : "") + "</p>");
   };
+
+  // ---------- ilk savaş rehberi (atlanabilir; adım adım düğmeyi vurgular) ----------
+  // adimlar: [[öğe kimliği, metin], ...]; bitince(atlandi)
+  H.rehber = function (adimlar, bitince) {
+    const r = $("rehber");
+    let i = 0;
+    const temizle = function () { document.querySelectorAll(".vurgu").forEach(function (e) { e.classList.remove("vurgu"); }); };
+    const goster = function () {
+      temizle();
+      if (i >= adimlar.length) { r.hidden = true; r.innerHTML = ""; bitince(false); return; }
+      const hedef = $(adimlar[i][0]);
+      if (hedef) hedef.classList.add("vurgu");
+      const son = i === adimlar.length - 1;
+      r.innerHTML = '<p class="rMetin"><b>' + (i + 1) + "/" + adimlar.length + "</b> " + adimlar[i][1] + '</p><div class="rSatir"><button class="bd ikincil" id="rAtla">' + M.rehberAtla + '</button><button class="bd" id="rIleri">' + (son ? M.rehberBitti : M.rehberIleri) + "</button></div>";
+      r.hidden = false;
+      $("rIleri").onclick = function () { if (D.ses) D.ses.efekt("tik"); i++; goster(); };
+      $("rAtla").onclick = function () { if (D.ses) D.ses.efekt("tik"); temizle(); r.hidden = true; r.innerHTML = ""; bitince(true); };
+    };
+    goster();
+  };
+  H.rehberAcik = function () { return !$("rehber").hidden; };
 
   // ---------- Hayalî, duyuru, bildirim ----------
   H.hayali = function (dizeler, sure) {
@@ -4557,6 +4812,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const gun = D.OYUN.bugunTohum();
     const basSay = Object.keys(kv.basarim).filter(function (x) { return kv.basarim[x]; }).length;
     let h = '<div class="kart"><h1 class="baslik1">' + M.ad + '</h1><p class="alt1">' + M.altBaslik + "</p><hr class=\"cizgi\">";
+    h += bd(M.tam.ad, "tam", "birincil", M.tam.not);
     h += bd(U.sefer, "sefer", "", S.yildizToplam(kv) + " / 90 ★");
     h += bd(U.sonsuz, "sonsuz", sonsuzAcik ? "" : "kilit", sonsuzAcik ? (kv.sonsuzKat ? U.enYuksekKat + ": " + kv.sonsuzKat : "") : U.sonsuzKilit);
     h += bd(U.gunluk, "gunluk", "", kv.gunluk[gun] != null ? U.enIyi + ": " + kv.gunluk[gun] : "");
@@ -4565,6 +4821,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     if (!D.KAYIT.kalici) h += '<p class="metin">' + U.kayitYok + "</p>";
     h += '<p class="metin" style="text-align:center">' + U.kontroller + "</p></div>";
     E.goster(h, {
+      tam: function () { E.tam(); },
       sefer: function () { E.sefer(); },
       sonsuz: function () { if (sonsuzAcik) E.sonsuz(); else D.HUD.bildirim(U.sonsuzKilit); },
       gunluk: function () { E.gunluk(gun, null); },
@@ -4641,6 +4898,24 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       geri: function () { E.sefer(); },
       zorluk: function (a) { kv.ayar.zorluk = +a[0]; D.KAYIT.kaydet(); E.bolum(def, tur); },
       basla: function () { D.OYUN.basla({ tur: tur, def: def }); },
+    });
+  };
+
+  // ---------- Tam Perde: zorluk seçimi ve başlat ----------
+  E.tam = function () {
+    const kv = k(), z = kv.ayar.zorluk, t = kv.tam;
+    let h = '<div class="kart"><div class="ustSatir">' + bd(U.geri, "geri", "ikincil") + '<h2 class="baslik2">' + M.tam.ad + "</h2></div>";
+    h += '<p class="metin">' + M.tam.aciklama + "</p>";
+    h += '<p class="baslik2">' + M.tam.zorlukSec + '</p><div class="zorluklar">';
+    for (let i = 0; i < 3; i++) {
+      const enIyi = t.enIyi[i] != null ? " · " + M.tam.enIyi + " " + sureYaz(t.enIyi[i]) : "";
+      h += '<button class="bd zorlukD ' + (i === z ? "secili" : "ikincil") + '" data-is="zorluk:' + i + '" aria-pressed="' + (i === z) + '"><span class="za">' + M.zorluk[i] + '</span><span class="not">' + M.tam.zorlukNot[i] + " · " + M.tam.kazanilan + " " + (t.kazanilan[i] || 0) + enIyi + "</span></button>";
+    }
+    h += "</div>" + bd(U.basla, "basla") + "</div>";
+    E.goster(h, {
+      geri: E.menu,
+      zorluk: function (a) { kv.ayar.zorluk = +a[0]; D.KAYIT.kaydet(); E.tam(); },
+      basla: function () { D.OYUN.basla({ tur: "tam" }); },
     });
   };
 
@@ -4804,8 +5079,11 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     if (o.skor != null) sat.push([U.skor, o.skor + (o.rekor ? " · " + U.yeniRekor : "")]);
     if (o.hedefSkor != null) sat.push([U.gecilecek, o.hedefSkor + (o.skor > o.hedefSkor ? " ✓" : "")]);
     if (o.yeniMuhur) sat.push([U.muhur, "+" + o.yeniMuhur]);
+    if (o.tur === "tam") sat.push([M.tam.zorluk, M.zorluk[o.z]]);
     sat.push([U.uretilen, o.uretilen]);
     sat.push([U.devrilen, o.oldurulen]);
+    if (o.enCag) sat.push([M.tam.enCag, M.caglar[o.enCag] + " (" + o.enCag + ")"]);
+    if (o.tur === "tam") { sat.push([M.tam.burcKurulan, o.burc]); sat.push([M.tam.hunerKullanilan, o.huner]); sat.push([M.tam.toplamAkce, Math.round(o.akce)]); }
     h += '<table class="tablo">' + sat.map(function (s) { return "<tr><td>" + s[0] + "</td><td>" + s[1] + "</td></tr>"; }).join("") + "</table>";
     (o.yeniBasarim || []).forEach(function (b) { h += '<p class="metin">◈ ' + U.basarimAcildi + ": <b>" + M.basarimlar[b][0] + "</b></p>"; });
     h += '<div class="satir">';
@@ -4813,8 +5091,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     h += bd(U.tekrar, "tekrar", zafer && o.sonraki ? "ikincil" : "");
     h += "</div>";
     if (o.tur === "gunluk") h += bd(U.paylas, "paylas");
+    if (o.tur === "tam") h += bd(M.tam.zorlukDegis, "zorlukDegis", "ikincil");
     h += bd(U.menu, "menu", "ikincil") + '<div id="paylasMetin"></div></div>';
     E.goster(h, {
+      zorlukDegis: function () { E.tam(); },
       sonraki: function () { E.bolum(o.sonraki, o.tur); },
       tekrar: function () { D.OYUN.basla(D.OYUN.sonIstek); },
       menu: E.menu,
@@ -4858,10 +5138,19 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
   };
   O.ayarUygula = function () {
     const a = kv().ayar;
-    ses().ayar({ muzik: a.muzik, efekt: a.efekt });
+    ses().ayar({ muzik: a.sessiz ? 0 : a.muzik, efekt: a.sessiz ? 0 : a.efekt });
     D.CIZIM.hareketAz = O.hareketAz();
     document.body.classList.toggle("azHareket", D.CIZIM.hareketAz);
   };
+  O.sesDegis = function () {
+    const a = kv().ayar;
+    a.sessiz = !a.sessiz;
+    D.KAYIT.kaydet();
+    O.ayarUygula();
+    D.HUD.sesGuncelle();
+    if (!$("oyunEkran").hidden) D.HUD.bildirim(a.sessiz ? M.ui.sesKapali : M.ui.sesAcik, 1400);
+  };
+  O.cizTek = function () { ciz(0); };
   O.bugunTohum = function () { const d = new Date(); return D.gunTohumu(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
   function titres(ms) { if (kv().ayar.titresim && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* yok */ } }
 
@@ -4922,6 +5211,16 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     ogr = null;
     if (O.tur === "sefer" && O.def.b === 1 && O.def.p <= 3 && !k.ogretici) ogr = { p: O.def.p, adim: 0, t: 0 };
     if (O.def && O.def.dev != null) { D.HUD.hayali(M.hayali.dev[V.DEV[O.def.dev].id]); ses().efekt("dev"); }
+    else if (O.tur === "tam" && !k.tamRehber) {
+      // ilk Tam Perde: kısa, atlanabilir rehber (oyun duraklar, ilgili düğme vurgulanır)
+      O.durdu = false;
+      dongu();
+      O.duraklat(true, false);
+      ciz(0);
+      D.CIZIM.mini($("mini").getContext("2d"), O.mac, $("mini").width, $("mini").height);
+      D.HUD.rehber(M.rehber, function () { k.tamRehber = true; D.KAYIT.kaydet(); O.duraklat(false); });
+      return;
+    }
     else if (ogr) D.HUD.ipucu(O.def.p === 1 ? M.hayali.ipucu.birim : O.def.p === 2 ? M.hayali.ipucu.menzil : M.hayali.ipucu.huner, 8000);
     else D.HUD.hayali(M.hayali.cag[O.mac.taraflar[0].cag]);
     O.durdu = false;
@@ -4938,9 +5237,9 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       if (ok) { ses().efekt("satinal"); tekSiniflar[k.s] = true; }
       else { ses().efekt("yetersiz"); if (T.akce < mac.maliyet(0, k.s)) D.HUD.yetersiz(); }
     } else if (k.t === "cag") {
-      if (!ok) { ses().efekt("yetersiz"); if (T.cag < mac.cagSiniri && T.san >= V.SAN_ESIK[T.cag + 1]) D.HUD.yetersiz(); else D.HUD.bildirim(M.ui.sanGerek); }
+      if (!ok) { ses().efekt("yetersiz"); if (T.cag < mac.cagSiniri && T.san >= mac.cagEsik(T.cag + 1)) D.HUD.yetersiz(); else D.HUD.bildirim(M.ui.sanGerek); }
     } else if (k.t === "huner") { if (!ok) ses().efekt("yetersiz"); }
-    else if (k.t === "burc" || k.t === "sat") { ses().efekt(ok ? (k.t === "burc" ? "kule_kur" : "akce") : "yetersiz"); }
+    else if (k.t === "burc" || k.t === "sat" || k.t === "yuva") { ses().efekt(ok ? (k.t === "burc" ? "kule_kur" : "akce") : "yetersiz"); }
     else if (k.t === "sancak") { if (ok) ses().efekt("tik"); }
     else if (k.t === "iptal") { if (ok) ses().efekt("tik"); }
     D.HUD.guncelle();
@@ -4956,7 +5255,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         D.EKRAN.duraklatMenu(function () { O.duraklat(false); }, function () { O.basla(O.sonIstek); }, function () { O.mac = null; D.EKRAN.menu(); }, ogr ? O.ogreticiAtla : null);
       }
     } else {
-      if (D.EKRAN.modalAcik() || O.mac.bitti || $("oyunEkran").hidden) return;
+      if (D.EKRAN.modalAcik() || D.HUD.rehberAcik() || O.mac.bitti || $("oyunEkran").hidden) return;
       O.durdu = false;
       ses().duraklat(false);
       dongu();
@@ -5059,6 +5358,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
         case "hunerVur": sesCal(o.tur === "dot" ? "buhar" : "patlama", (o.x0 + o.x1) / 2, 0.8); titres(30); break;
         case "zincir": sesCal("simsek", null, 0.8); break;
         case "burcKur": if (o.tr === 1) sesCal("kule_kur", V.OTAG_X[1], 0.4); break;
+        case "yuvaAl": if (o.tr === 1) D.HUD.bildirim(M.ui.dusman + ": " + M.tam.yuvaAl); break;
         case "burcAt": if (gorunur(V.OTAG_X[o.tr])) sesCal("kule_at", V.OTAG_X[o.tr], 0.35, 160); break;
         case "cag":
           if (o.tr === 0) {
@@ -5098,7 +5398,7 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       if (ogr.adim === 0 && ogr.t > 12) goster(M.hayali.ipucu.burc);
       else if (ogr.adim === 1 && ogr.t > 35) { goster(M.hayali.ipucu.karsit); ogr = null; }
     } else {
-      if (ogr.adim === 0 && T.san >= V.SAN_ESIK[2] * 0.8) goster(M.hayali.ipucu.cag);
+      if (ogr.adim === 0 && T.san >= mac.cagEsik(2) * 0.8) goster(M.hayali.ipucu.cag);
       else if (ogr.adim === 1 && ogr.t > 70) { goster(M.hayali.ipucu.sancak); kv().ogretici = true; D.KAYIT.kaydet(); ogr = null; }
     }
   }
@@ -5110,9 +5410,10 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     const kazandi = mac.kazanan === 0 && !mac.sonsuz;
     const i = k.istat;
     i.mac++; if (kazandi) i.kazanilan++;
-    const ur = T.istat.uretilen[0] + T.istat.uretilen[1] + T.istat.uretilen[2];
+    const ur = T.istat.uretilen[0] + T.istat.uretilen[1] + T.istat.uretilen[2] + (T.istat.uretilen[3] || 0);
     i.uretilen += ur; i.oldurulen += T.istat.oldurulen; i.akce += T.istat.akceToplam; i.sure += mac.t; i.burc += T.istat.burc; i.huner += T.istat.huner;
-    const o = { tur: O.tur, def: O.def, kazandi: kazandi, berabere: mac.kazanan === -1, sure: mac.t, uretilen: ur, oldurulen: T.istat.oldurulen, yeniMuhur: 0, hedefSkor: O.hedefSkor };
+    const o = { tur: O.tur, def: O.def, kazandi: kazandi, berabere: mac.kazanan === -1, sure: mac.t, uretilen: ur, oldurulen: T.istat.oldurulen, yeniMuhur: 0, hedefSkor: O.hedefSkor,
+      z: O.z, enCag: T.istat.enCag, burc: T.istat.burc, huner: T.istat.huner, akce: T.istat.akceToplam };
     const muhurOnce = S.muhurToplam(k);
     if (O.tur === "sefer" || O.tur === "usta") {
       o.yildiz = S.yildiz(O.def, mac);
@@ -5123,6 +5424,13 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       if (kazandi) {
         const b = O.def.b, p = O.def.p;
         o.sonraki = p < 6 ? S.bolum(b, p + 1) : b < 5 ? S.bolum(b + 1, 1) : null;
+      }
+    } else if (O.tur === "tam") {
+      const t = k.tam;
+      t.oynanan = (t.oynanan || 0) + 1;
+      if (kazandi) {
+        t.kazanilan[O.z] = (t.kazanilan[O.z] || 0) + 1;
+        if (t.enIyi[O.z] == null || mac.t < t.enIyi[O.z]) { t.enIyi[O.z] = Math.round(mac.t); o.rekor = true; }
       }
     } else if (O.tur === "gunluk") {
       o.skor = S.gunlukSkor(mac);
@@ -5179,9 +5487,12 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
     mini.addEventListener("pointermove", function (e) { if (e.buttons) miniGit(e); });
     document.addEventListener("keydown", function (e) {
       if (!O.mac || $("oyunEkran").hidden || e.repeat) return;
+      if (D.HUD.rehberAcik()) return;
       if (D.EKRAN.modalAcik()) { if (e.key === "Escape" || e.key === "p" || e.key === "P") { const b = document.querySelector('#modal [data-is="devam"], #modal [data-is="kapat"]'); if (b) b.click(); } return; }
       const k = e.key.toLowerCase();
-      if (k === "1" || k === "2" || k === "3") O.komut({ t: "uret", s: +k - 1 });
+      if (k === "1" || k === "2" || k === "3" || k === "4") O.komut({ t: "uret", s: +k - 1 });
+      else if (k === "arrowleft" || k === "arrowright") { D.CIZIM.kaydir(k === "arrowleft" ? 160 : -160); $("dCephe").hidden = false; if (O.durdu) ciz(0); }
+      else if (k === "m") O.sesDegis();
       else if (k === "q") O.komut({ t: "huner" });
       else if (k === "e") O.komut({ t: "cag" });
       else if (k === " ") { e.preventDefault(); const T = O.mac.taraflar[0]; O.komut({ t: "sancak", v: T.sancak === "hucum" ? "savun" : "hucum" }); }
@@ -5211,7 +5522,11 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
           mac: m ? { t: m.t, bitti: m.bitti, kazanan: m.kazanan, kat: m.kat, cag: m.taraflar[0].cag, dcag: m.taraflar[1].cag, akce: m.taraflar[0].akce, san: m.taraflar[0].san,
             otag: m.taraflar[0].otag.can / m.taraflar[0].otag.max, dotag: m.taraflar[1].otag.can / m.taraflar[1].otag.max, birim: [m.birimler[0].length, m.birimler[1].length],
             burc: m.taraflar[0].burc.map(function (b) { return b ? 1 : 0; }), sancak: m.taraflar[0].sancak, ferman: m.taraflar[0].ferman.slice(), bekleyen: !!m.taraflar[0].bekleyenFerman,
-            huner: m.taraflar[0].huner.bekleme, kuyruk: m.taraflar[0].kuyruk.length, hiz: O.hiz } : null,
+            huner: m.taraflar[0].huner.bekleme, kuyruk: m.taraflar[0].kuyruk.length, hiz: O.hiz,
+            kuyrukSinif: m.taraflar[0].kuyruk.map(function (q) { return q.s; }), yuva: m.taraflar[0].yuva, yuvaMax: m.taraflar[0].yuvaMax,
+            burcTur: m.taraflar[0].burc.map(function (b) { return b ? b.v.tur : -1; }), dyuva: m.taraflar[1].yuva, dburc: m.taraflar[1].burc.filter(Boolean).length,
+            ustun: m.ustun, ustunAcik: m.ustunAcik(0), uretilen: m.taraflar[0].istat.uretilen.slice(), hunerSay: m.taraflar[0].istat.huner, sessiz: !!kv().ayar.sessiz } : null,
+          kamX: D.CIZIM.olcu().kamX, visW: D.CIZIM.olcu().visW, rehber: D.HUD.rehberAcik(), tamRehber: kv().tamRehber,
         };
       },
       hizli: function (sn) {
@@ -5227,7 +5542,8 @@ globalThis.DEVRAN = globalThis.DEVRAN || {}; globalThis.DEVRAN.SURUM = "2026.12.
       yogun: function (n) { yogunHedef = n; yogunDoldur(); },
       olcumBasla: function () { olcum = []; },
       olcumBitir: function () { const a = olcum || []; olcum = null; return a; },
-      cagVer: function () { const T = O.mac.taraflar[0]; T.san = Math.max(T.san, V.SAN_ESIK[T.cag + 1] || 0); T.akce += 2000; },
+      cagVer: function () { const T = O.mac.taraflar[0]; T.san = Math.max(T.san, O.mac.cagEsik(T.cag + 1) || 0); T.akce += 2000; },
+      dusmanGetir: function (n) { const m = O.mac; for (let i = 0; i < n; i++) { const u = m._birimYap(1, m.taraflar[1].cag, i % 3); u.x = 700 + i * 30; u.ox = u.x; } },
       akceVer: function (n) { O.mac.taraflar[0].akce += n; },
       otagHasar: function (tr, oran) { const T = O.mac.taraflar[tr]; T.otag.can = Math.max(0, T.otag.can - T.otag.max * oran); },
     };
