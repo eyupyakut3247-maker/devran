@@ -1,6 +1,6 @@
 // DEVRAN servis çalışanı — sürümlü önbellek; index.html önce ağdan, olmazsa önbellekten
-const ONBELLEK = "devran-2026.12.24-2113";
-const DOSYALAR = ["./", "./index.html", "./manifest.webmanifest", "./simge-192.png", "./simge-512.png", "./simge-maskable-512.png", "./apple-touch-icon.png"];
+const ONBELLEK = "devran-2026.12.25-0421";
+const DOSYALAR = ["./", "./index.html", "./manifest.webmanifest", "./simge-192.png", "./simge-512.png", "./simge-maskable-512.png", "./apple-touch-icon.png", "./sahne/cag1.webp", "./sahne/otag1.webp"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(ONBELLEK).then((c) => Promise.all(DOSYALAR.map((d) => c.add(d).catch(() => null)))).then(() => self.skipWaiting()));
 });

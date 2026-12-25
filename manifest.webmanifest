@@ -6,9 +6,9 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#120b06",
-  "theme_color": "#1c120a",
-  "description": "Gölge oyunu perdesinde tek hatta üs savaşı ve çağ atlama.",
+  "background_color": "#0d0f12",
+  "theme_color": "#14171b",
+  "description": "Bozkırdan kıvılcım çağına tek hatta üs savaşı ve çağ atlama.",
   "icons": [
     {
       "src": "./simge-192.png",
